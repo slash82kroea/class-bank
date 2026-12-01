@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>학급 모의투자 거래소 - KOSDAQ 클래스 (쿠키 에디션)</title>
+  <title>학급 모의투자 거래소 - KOSDAQ 클래스</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -34,7 +34,7 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center shadow-lg">
-            <i class="fa-solid fa-cookie-bite text-white text-lg"></i>
+            <i class="fa-solid fa-coins text-white text-lg"></i>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
@@ -113,7 +113,7 @@
   <header class="h-16 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-3 md:px-4 z-20 flex-shrink-0">
     <div class="flex items-center gap-2.5">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center shadow-lg">
-        <i class="fa-solid fa-cookie-bite text-white text-base"></i>
+        <i class="fa-solid fa-coins text-white text-base"></i>
       </div>
       <div>
         <div class="flex items-center gap-2">
@@ -124,7 +124,7 @@
             <span id="cloudStatusText">연결 중...</span>
           </span>
         </div>
-        <span id="headerClassCustomTitle" class="text-[10px] text-slate-400">실시간 쿠키 학급 모의투자</span>
+        <span id="headerClassCustomTitle" class="text-[10px] text-slate-400">실시간 학급 모의투자</span>
       </div>
     </div>
 
@@ -139,7 +139,7 @@
         <button type="button" id="viewRankingBtn" onclick="switchMainView('ranking')" class="px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
           <i class="fa-solid fa-trophy mr-1 text-amber-400"></i>랭킹
         </button>
-        <button type="button" onclick="openMyPayWallet()" class="px-2.5 py-1 rounded-lg font-black text-emerald-300 hover:bg-emerald-950/60 transition-all cursor-pointer" title="내 쿠키 QR 지갑 및 장부 확인">
+        <button type="button" onclick="openMyPayWallet()" class="px-2.5 py-1 rounded-lg font-black text-emerald-300 hover:bg-emerald-950/60 transition-all cursor-pointer" title="내 QR 지갑 및 장부 확인">
           <i class="fa-solid fa-qrcode mr-1 text-emerald-400"></i>페이 지갑
         </button>
       </div>
@@ -351,7 +351,7 @@
             </div>
           </div>
 
-          <!-- ★ 신규 추가: 내 매수·매도 체결 이력 패널 ★ -->
+          <!-- 내 매수·매도 체결 이력 패널 -->
           <div class="lg:col-span-2 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <h3 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
@@ -399,7 +399,7 @@
             </button>
             <button type="button" onclick="aiRandomBuy()" class="py-2 px-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-black flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all cursor-pointer">
               <span class="flex items-center gap-1 text-[11px]"><i class="fa-solid fa-robot text-amber-400"></i>AI 매수</span>
-              <span class="text-[9px] font-normal text-indigo-400">남은 쿠키 풀 분산</span>
+              <span class="text-[9px] font-normal text-indigo-400">남은 자산 풀 분산</span>
             </button>
           </div>
         </div>
@@ -467,7 +467,7 @@
             </div>
             <div>
               <h2 class="text-base md:text-lg font-black text-slate-100">학급 은행 · 정기예금 (만기 전 출금 불가)</h2>
-              <p id="depModeSubDesc" class="text-xs text-slate-400">예치한 쿠키는 만기일까지 잠금 처리되며, 만기 시 원금과 이자가 자동 입금됩니다.</p>
+              <p id="depModeSubDesc" class="text-xs text-slate-400">예치한 금액은 만기일까지 잠금 처리되며, 만기 시 원금과 이자가 자동 입금됩니다.</p>
             </div>
           </div>
           <div class="flex items-center gap-3 bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-800 text-xs font-mono">
@@ -519,10 +519,10 @@
 
             <div class="space-y-1.5">
               <div class="flex items-center justify-between text-xs">
-                <label class="font-bold text-slate-300">예치할 쿠키 금액</label>
-                <span class="text-[11px] text-slate-400 font-mono">최소 1쿠키 이상</span>
+                <label class="font-bold text-slate-300">예치할 금액 (<span class="unit-label">쿠키</span>)</label>
+                <span class="text-[11px] text-slate-400 font-mono">최소 1<span class="unit-label">쿠키</span> 이상</span>
               </div>
-              <input type="number" id="depositAmountInput" min="1" step="1" placeholder="예치할 쿠키 입력" oninput="updateDepositPreview()"
+              <input type="number" id="depositAmountInput" min="1" step="1" placeholder="예치할 금액 입력" oninput="updateDepositPreview()"
                 class="w-full bg-slate-950 border-2 border-slate-700 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-right font-mono text-lg font-black text-white outline-none select-text">
               <div class="grid grid-cols-4 gap-1.5 text-[11px] font-mono">
                 <button type="button" onclick="setDepositPercentage(0.1)" class="py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 cursor-pointer">10%</button>
@@ -549,7 +549,7 @@
 
             <div class="bg-rose-950/40 border border-rose-500/30 rounded-xl p-2.5 text-[11px] text-rose-200 flex items-start gap-2">
               <i class="fa-solid fa-lock text-rose-400 mt-0.5"></i>
-              <span>정기예금은 가입 후 <strong>만기일까지 중도 해지 및 출금이 불가능</strong>합니다. 주식 투자나 매점 결제에 필요한 쿠키를 남겨두고 가입하세요.</span>
+              <span>정기예금은 가입 후 <strong>만기일까지 중도 해지 및 출금이 불가능</strong>합니다. 주식 투자나 매점 결제에 필요한 자금을 남겨두고 가입하세요.</span>
             </div>
 
             <button type="button" onclick="createFixedDeposit()"
@@ -583,7 +583,7 @@
           </div>
           <div>
             <h2 class="text-base font-black text-slate-100"><span id="rankingRoomTitle" class="text-amber-300">연수학급</span> 실시간 4대 랭킹 전광판</h2>
-            <p class="text-[11px] text-slate-400">우측 버튼 또는 표 제목을 클릭해 [총 수익률 · 총자산 · 실현손익(쿠키) · 실현수익률] 4가지 순위를 비교하세요.</p>
+            <p class="text-[11px] text-slate-400">우측 버튼 또는 표 제목을 클릭해 [총 수익률 · 총자산 · 실현손익 · 실현수익률] 4가지 순위를 비교하세요.</p>
           </div>
         </div>
 
@@ -593,10 +593,10 @@
               📈 총 수익률순
             </button>
             <button type="button" id="rankSort_totalAsset" onclick="setRankingSort('totalAsset')" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
-              🍪 총자산순
+              💰 총자산순
             </button>
             <button type="button" id="rankSort_realizedProfit" onclick="setRankingSort('realizedProfit')" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
-              💵 실현손익(쿠키)순
+              💵 실현손익순
             </button>
             <button type="button" id="rankSort_realizedRate" onclick="setRankingSort('realizedRate')" class="px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
               🎯 실현수익률순
@@ -619,7 +619,7 @@
                 <th class="py-3 px-3 text-right">주식 평가액</th>
                 <th class="py-3 px-3 text-right cursor-pointer hover:text-amber-300" onclick="setRankingSort('totalAsset')">총 평가자산 ↕</th>
                 <th class="py-3 px-3 text-right cursor-pointer hover:text-rose-400" onclick="setRankingSort('profitRate')">총 수익률 ↕</th>
-                <th class="py-3 px-3 text-right cursor-pointer hover:text-emerald-400 border-l border-slate-800/80" onclick="setRankingSort('realizedProfit')">실현손익(쿠키) ↕</th>
+                <th class="py-3 px-3 text-right cursor-pointer hover:text-emerald-400 border-l border-slate-800/80" onclick="setRankingSort('realizedProfit')">실현손익(<span class="unit-label">쿠키</span>) ↕</th>
                 <th class="py-3 px-3 text-right cursor-pointer hover:text-indigo-400" onclick="setRankingSort('realizedRate')">실현수익률 ↕</th>
                 <th class="py-3 px-3 text-center">계좌 관리</th>
               </tr>
@@ -635,12 +635,12 @@
   <div id="tutorialModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col overflow-hidden text-xs p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="font-extrabold text-base text-amber-300"><i class="fa-solid fa-book-open mr-1.5"></i>쿠키 경제 & 정기예금 안내</h3>
+        <h3 class="font-extrabold text-base text-amber-300"><i class="fa-solid fa-book-open mr-1.5"></i>학급 경제 & 정기예금 안내</h3>
         <button type="button" onclick="closeTutorialModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="space-y-3 text-slate-300 leading-relaxed">
         <p>• <strong>진행 방식 (교사 설정 가능)</strong>: <strong>교사 장마감 모드</strong>는 선생님이 하루 마감 버튼을 누를 때 주가가 변동되며, <strong>실제 날짜 모드</strong>는 매주 평일(월~금) 오후 4시마다 자동으로 주가가 마감됩니다. (매수·매도는 언제나 자유롭게 가능)</p>
-        <p>• <strong>정기예금 (15일 / 30일)</strong>: 쿠키를 안전하게 예치해 이자를 받는 상품입니다. <strong>만기일 전에는 중도 출금이 불가능</strong>하며, 만기 시 원금과 월리 기준 이자가 자동으로 예수금에 입금됩니다.</p>
+        <p>• <strong>정기예금 (15일 / 30일)</strong>: 학급 화폐를 안전하게 예치해 이자를 받는 상품입니다. <strong>만기일 전에는 중도 출금이 불가능</strong>하며, 만기 시 원금과 월리 기준 이자가 자동으로 예수금에 입금됩니다.</p>
         <p>• <strong>월리 계산 방식</strong>: 30일 기준 이율입니다. 예) 월리 2% 15일 예금은 <code>원금 × 2% × (15/30) = 1%</code>의 이자가, 월리 3% 30일 예금은 <code>원금 × 3%</code>의 이자가 지급됩니다.</p>
         <p>• <strong>4대 랭킹</strong>: 예수금 + 정기예금 + 주식 평가액을 합친 총자산 및 수익률과, 실제 매도로 확정된 실현손익 순위를 비교할 수 있습니다.</p>
       </div>
@@ -705,7 +705,7 @@
     </div>
   </div>
 
-  <!-- 학급 설정 & 학생별 비밀번호(PIN) & 진행방식 & 정기예금 이율 설정 모달 -->
+  <!-- 학급 설정 & 학생별 비밀번호(PIN) & 화폐 단위 & 진행방식 & 정기예금 이율 설정 모달 -->
   <div id="setupModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
     <div class="bg-slate-900 border border-slate-800 w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-xs">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
@@ -717,11 +717,16 @@
       </div>
 
       <div class="p-4 flex-1 overflow-y-auto space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
           <div>
             <label class="font-bold text-slate-200 block mb-1"><i class="fa-solid fa-tag text-amber-400 mr-1"></i>학급 표시 이름 (별칭)</label>
             <input type="text" id="setupRoomCustomTitleInput" placeholder="예: 6학년 1반"
               class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 font-bold outline-none focus:border-indigo-500 select-text">
+          </div>
+          <div>
+            <label class="font-bold text-slate-200 block mb-1"><i class="fa-solid fa-coins text-emerald-400 mr-1"></i>학급 화폐 단위 설정</label>
+            <input type="text" id="setupCurrencyUnitInput" placeholder="예: 쿠키, 코인, 원, 포인트"
+              class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-emerald-300 font-bold outline-none focus:border-emerald-500 select-text">
           </div>
           <div>
             <label class="font-bold text-slate-200 block mb-1"><i class="fa-solid fa-key text-rose-400 mr-1"></i>교사 전용 비밀번호</label>
@@ -799,10 +804,10 @@
             class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-slate-200 outline-none focus:border-indigo-500 font-mono select-text leading-relaxed"></textarea>
           
           <div class="flex items-center justify-between pt-1 text-slate-400">
-            <span>시작 지원 예수금 (기본 0.000쿠키):</span>
+            <span>시작 지원 예수금 (기본 0.000<span class="unit-label">쿠키</span>):</span>
             <div class="flex items-center gap-1">
               <input type="number" id="setupSeedMoneyInput" value="0" step="0.001" class="w-32 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-right text-slate-200 font-mono select-text">
-              <span>쿠키</span>
+              <span class="unit-label">쿠키</span>
             </div>
           </div>
         </div>
@@ -812,7 +817,7 @@
             <div>
               <label class="font-bold text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-building text-amber-400"></i>우리 반 거래소 20개 종목 및 비밀 추세 조작</label>
             </div>
-            <button type="button" onclick="restoreDefaultStockNames()" class="text-rose-400 hover:underline text-[11px] cursor-pointer">전 종목 기본값(1/1000 랜덤 시작가)으로 복원</button>
+            <button type="button" onclick="restoreDefaultStockNames()" class="text-rose-400 hover:underline text-[11px] cursor-pointer">전 종목 기본값(랜덤 시작가)으로 복원</button>
           </div>
           <div id="setupStockGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1"></div>
         </div>
@@ -820,7 +825,7 @@
 
       <div class="p-4 border-t border-slate-800 flex items-center justify-between bg-slate-900/90">
         <button type="button" onclick="resetAllGameData()" class="px-3 py-2 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-300 font-bold border border-rose-800 cursor-pointer">
-          <i class="fa-solid fa-triangle-exclamation mr-1"></i>전체 데이터 1일차(0쿠키) 초기화
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i>전체 데이터 1일차(0<span class="unit-label">쿠키</span>) 초기화
         </button>
         <div class="flex items-center gap-2">
           <button type="button" onclick="closeClassSetupModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">닫기</button>
@@ -840,6 +845,8 @@
     const STORAGE_KEY_FIREBASE_URL = 'class_stock_training_fb_url_v1';
     const ROOM_LABELS = { class_1: "연수학급" };
 
+    let currencyUnit = "쿠키";
+
     function round3(num) {
       return Math.round((Number(num) + Number.EPSILON) * 1000) / 1000;
     }
@@ -847,6 +854,16 @@
     function fmtCookie(num) {
       const val = round3(Number(num) || 0);
       return val.toLocaleString('ko-KR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    }
+
+    function fmtMoney(num) {
+      return `${fmtCookie(num)}${currencyUnit}`;
+    }
+
+    function updateStaticUnitLabels() {
+      document.querySelectorAll('.unit-label').forEach(el => {
+        el.textContent = currencyUnit;
+      });
     }
 
     /* ================= 실제 날짜 계산 유틸리티 ================= */
@@ -1035,12 +1052,13 @@
       const badgeEl = document.getElementById('headerRoomBadge');
       if (badgeEl) badgeEl.textContent = `${shortName} 서버`;
       document.getElementById('loginRoomTitleDisplay').textContent = displayTitle;
-      document.getElementById('headerClassCustomTitle').textContent = `${shortName} 실시간 쿠키 모의투자`;
+      document.getElementById('headerClassCustomTitle').textContent = `${shortName} 실시간 ${currencyUnit} 모의투자`;
       document.getElementById('hudRoomBadge').textContent = shortName;
       document.getElementById('rankingRoomTitle').textContent = shortName;
       document.getElementById('macroRoomBadge').textContent = `${shortName} 교사 컨트롤`;
       document.getElementById('authModalRoomName').textContent = shortName;
       document.getElementById('setupModalRoomBadge').textContent = shortName;
+      updateStaticUnitLabels();
     }
 
     function copyRoomShareLink() {
@@ -1145,6 +1163,7 @@
           seedMoney = cloudData.seedMoney !== undefined ? round3(cloudData.seedMoney) : 0;
           economyPhase = Number(cloudData.economyPhase) || 3;
           roomCustomTitle = cloudData.roomCustomTitle || "";
+          currencyUnit = (cloudData.currencyUnit && String(cloudData.currencyUnit).trim()) ? String(cloudData.currencyUnit).trim() : "쿠키";
           roomTeacherPin = cloudData.roomTeacherPin ? String(cloudData.roomTeacherPin) : "10101";
           prevTurnStudentAssets = cloudData.prevTurnStudentAssets || {};
           prevTurnStudentRanks = cloudData.prevTurnStudentRanks || {};
@@ -1263,7 +1282,7 @@
       if (isCloudConnected && firebaseDb) {
         const path = getFirebasePathForRoom(currentRoomId);
         firebaseDb.ref(path).update({
-          roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students,
+          roomCustomTitle, currencyUnit, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students,
           economyPhase, prevTurnStudentAssets, prevTurnStudentRanks, updatedAt: Date.now()
         }).catch(err => {
           console.error("클라우드 저장 실패:", err);
@@ -1295,7 +1314,7 @@
 
     function saveLocalMirror() {
       localStorage.setItem(getLocalKeyForRoom(currentRoomId), JSON.stringify({
-        roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
+        roomCustomTitle, currencyUnit, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
       }));
     }
 
@@ -1642,6 +1661,7 @@
         try {
           const data = JSON.parse(saved);
           roomCustomTitle = data.roomCustomTitle || "";
+          currencyUnit = (data.currencyUnit && String(data.currencyUnit).trim()) ? String(data.currencyUnit).trim() : "쿠키";
           roomTeacherPin = data.roomTeacherPin || "10101";
           timeMode = data.timeMode === "realtime" ? "realtime" : "manual";
           lastClosedDate = data.lastClosedDate || "";
@@ -1702,6 +1722,7 @@
 
     function setupDefaults() {
       roomCustomTitle = "";
+      currencyUnit = "쿠키";
       roomTeacherPin = "10101";
       timeMode = "manual";
       lastClosedDate = "";
@@ -1791,8 +1812,8 @@
         if (matEl) matEl.textContent = `${maturityDay}일차 (${selectedDepositTerm}일 후)`;
       }
 
-      if (intEl) intEl.textContent = `+${fmtCookie(interest)}쿠키 (월리 ${appliedMonthlyRate}%)`;
-      if (totEl) totEl.textContent = `${fmtCookie(total)}쿠키`;
+      if (intEl) intEl.textContent = `+${fmtMoney(interest)} (월리 ${appliedMonthlyRate}%)`;
+      if (totEl) totEl.textContent = fmtMoney(total);
     }
 
     function createFixedDeposit() {
@@ -1802,11 +1823,11 @@
       const amount = round3(parseFloat(inp.value) || 0);
 
       if (amount < 1) {
-        showOrderToast("⚠️ 정기예금은 최소 1쿠키 이상 가입할 수 있습니다.", "error");
+        showOrderToast(`⚠️ 정기예금은 최소 1${currencyUnit} 이상 가입할 수 있습니다.`, "error");
         return;
       }
       if (round3(sData.cash) < amount) {
-        showOrderToast(`❌ 예수금이 부족합니다! (현재: ${fmtCookie(sData.cash)}쿠키)`, "error");
+        showOrderToast(`❌ 예수금이 부족합니다! (현재: ${fmtMoney(sData.cash)})`, "error");
         return;
       }
 
@@ -1821,8 +1842,8 @@
       if (!confirm(
         `[${currentStudentName}] 정기예금 가입 확인\n\n` +
         `• 상품: ${selectedDepositTerm}일 만기 (월리 ${appliedMonthlyRate}%)\n` +
-        `• 예치 원금: ${fmtCookie(amount)}쿠키\n` +
-        `• 만기 예정일: ${maturityLabel} (예상 수령액: ${fmtCookie(amount + interest)}쿠키)\n\n` +
+        `• 예치 원금: ${fmtMoney(amount)}\n` +
+        `• 만기 예정일: ${maturityLabel} (예상 수령액: ${fmtMoney(amount + interest)})\n\n` +
         `※ 만기 전에는 절대 출금할 수 없습니다. 가입하시겠습니까?`
       )) return;
 
@@ -1876,16 +1897,16 @@
 
       const todayStr = formatDateStr(new Date());
 
-      if (cashEl) cashEl.textContent = `${fmtCookie(stats.cash)}쿠키`;
-      if (prinEl) prinEl.textContent = `${fmtCookie(stats.depositValue)}쿠키`;
+      if (cashEl) cashEl.textContent = fmtMoney(stats.cash);
+      if (prinEl) prinEl.textContent = fmtMoney(stats.depositValue);
       if (timeMode === "realtime") {
         if (dayLabelEl) dayLabelEl.textContent = "오늘 날짜";
         if (dayEl) dayEl.textContent = todayStr;
-        if (subDescEl) subDescEl.innerHTML = `예치한 쿠키는 <strong>실제 달력 날짜 기준</strong> 만기일까지 잠금 처리되며, 만기일 도달 시 원금과 이자가 자동 입금됩니다.`;
+        if (subDescEl) subDescEl.innerHTML = `예치한 ${currencyUnit}는 <strong>실제 달력 날짜 기준</strong> 만기일까지 잠금 처리되며, 만기일 도달 시 원금과 이자가 자동 입금됩니다.`;
       } else {
         if (dayLabelEl) dayLabelEl.textContent = "현재 진행일";
         if (dayEl) dayEl.textContent = `${marketDay}일차`;
-        if (subDescEl) subDescEl.innerHTML = `예치한 쿠키는 만기일까지 잠금 처리되며, 만기일 <strong class="text-sky-300">하루 마감 시 원금과 이자가 자동 입금</strong>됩니다.`;
+        if (subDescEl) subDescEl.innerHTML = `예치한 ${currencyUnit}는 만기일까지 잠금 처리되며, 만기일 <strong class="text-sky-300">하루 마감 시 원금과 이자가 자동 입금</strong>됩니다.`;
       }
       if (ownerEl) ownerEl.textContent = currentStudentName;
 
@@ -1939,15 +1960,15 @@
             <div class="grid grid-cols-3 gap-2 font-mono text-xs bg-slate-900/70 p-2.5 rounded-xl border border-slate-800/80">
               <div>
                 <span class="text-[10px] text-slate-400 font-sans block">예치 원금</span>
-                <strong class="text-slate-100">${fmtCookie(d.principal)}쿠키</strong>
+                <strong class="text-slate-100">${fmtMoney(d.principal)}</strong>
               </div>
               <div>
                 <span class="text-[10px] text-slate-400 font-sans block">만기 이자</span>
-                <strong class="text-emerald-400">+${fmtCookie(d.interest)}쿠키</strong>
+                <strong class="text-emerald-400">+${fmtMoney(d.interest)}</strong>
               </div>
               <div class="text-right">
                 <span class="text-[10px] text-slate-400 font-sans block">만기 수령액</span>
-                <strong class="text-amber-300">${fmtCookie(maturityTotal)}쿠키</strong>
+                <strong class="text-amber-300">${fmtMoney(maturityTotal)}</strong>
               </div>
             </div>
 
@@ -2030,7 +2051,7 @@
                 type: 'deposit',
                 amount: payout,
                 balanceAfter: st.cash,
-                memo: `🏦 ${dep.termDays}일 정기예금 만기 (원금 ${fmtCookie(dep.principal)} + 이자 ${fmtCookie(dep.interest)})`,
+                memo: `🏦 ${dep.termDays}일 정기예금 만기 (원금 ${fmtMoney(dep.principal)} + 이자 ${fmtMoney(dep.interest)})`,
                 actor: "학급은행",
                 time: Date.now()
               });
@@ -2066,12 +2087,12 @@
       const curNetDep = round3(sData.netDeposit) || 0;
 
       const input = prompt(
-        `[${currentStudentName}] 학생 쿠키 입출금 (총수익률 및 실현손익에 영향을 주지 않습니다)\n\n` +
+        `[${currentStudentName}] 학생 ${currencyUnit} 입출금 (총수익률 및 실현손익에 영향을 주지 않습니다)\n\n` +
         `1) 일반 입출금 (소수점 3자리 가능):\n` +
         `   • 입금(급여): 50  또는  12.500\n` +
         `   • 출금(벌금): -30  또는  -5.500\n\n` +
         `2) 누적 입출금 원금 보정 시 앞에 '=' 입력 (예: =100)\n\n` +
-        `현재 보유 예수금: ${fmtCookie(sData.cash)}쿠키`,
+        `현재 보유 예수금: ${fmtMoney(sData.cash)}`,
         "100"
       );
       if (input === null) return;
@@ -2093,13 +2114,13 @@
 
       const amount = parseFloat(trimmed.replace(/,/g, ''));
       if (isNaN(amount) || round3(amount) === 0) {
-        showOrderToast("⚠️ 올바른 쿠키 수량을 숫자로 입력해주세요.", "error");
+        showOrderToast(`⚠️ 올바른 ${currencyUnit} 수량을 숫자로 입력해주세요.`, "error");
         return;
       }
 
       const rAmt = round3(amount);
       if (round3(Number(sData.cash) + rAmt) < 0) {
-        showOrderToast(`❌ 출금 쿠키가 현재 잔액(${fmtCookie(sData.cash)}쿠키)보다 클 수 없습니다.`, "error");
+        showOrderToast(`❌ 출금액이 현재 잔액(${fmtMoney(sData.cash)})보다 클 수 없습니다.`, "error");
         return;
       }
 
@@ -2110,9 +2131,9 @@
       renderAll();
 
       if (rAmt > 0) {
-        showOrderToast(`🍪 [${currentStudentName}] +${fmtCookie(rAmt)}쿠키 입금 완료!`, "success");
+        showOrderToast(`💰 [${currentStudentName}] +${fmtMoney(rAmt)} 입금 완료!`, "success");
       } else {
-        showOrderToast(`🍪 [${currentStudentName}] ${fmtCookie(rAmt)}쿠키 출금 완료!`, "sell");
+        showOrderToast(`💰 [${currentStudentName}] ${fmtMoney(rAmt)} 출금 완료!`, "sell");
       }
     }
 
@@ -2127,7 +2148,7 @@
       const input = prompt(
         `[${currentStudentName}] 학생의 누적 실현손익 및 누적 매도원금을 수동 설정합니다.\n` +
         `'실현손익:투자원금' 형식으로 입력하세요. (초기화하려면 0:0 입력)\n\n` +
-        `예시) 100쿠키 투자해 10쿠키 벌었을 때 ➔ 10:100\n` +
+        `예시) 100${currencyUnit} 투자해 10${currencyUnit} 벌었을 때 ➔ 10:100\n` +
         `현재 값 ➔ ${curProfit}:${curCost}`,
         `${curProfit}:${curCost}`
       );
@@ -2146,7 +2167,7 @@
       sData.realizedCost = round3(newCost);
       pushSingleStudentToCloud(currentStudentName);
       renderAll();
-      showOrderToast(`✅ [${currentStudentName}] 실현손익(${fmtCookie(newProfit)}쿠키) 보정이 완료되었습니다!`, "success");
+      showOrderToast(`✅ [${currentStudentName}] 실현손익(${fmtMoney(newProfit)}) 보정이 완료되었습니다!`, "success");
     }
 
     function ensureActiveAccountAndStock() {
@@ -2186,7 +2207,7 @@
 
       if (currentOrderType === 'buy') {
         if (round3(sData.cash) < totalOrderAmount) {
-          showOrderToast(`❌ 쿠키 부족! (필요: ${fmtCookie(totalOrderAmount)}쿠키)`, "error");
+          showOrderToast(`❌ 잔액 부족! (필요: ${fmtMoney(totalOrderAmount)})`, "error");
           return;
         }
         sData.cash = round3(Number(sData.cash) - totalOrderAmount);
@@ -2208,7 +2229,7 @@
 
         pushSingleStudentToCloud(currentStudentName);
         renderAll();
-        showOrderToast(`✅ [${currentStudentName}] ${s.name} ${qty}주 매수 체결! (-${fmtCookie(totalOrderAmount)}쿠키)`, 'success');
+        showOrderToast(`✅ [${currentStudentName}] ${s.name} ${qty}주 매수 체결! (-${fmtMoney(totalOrderAmount)})`, 'success');
       } else {
         const currentQty = (sData.holdings && sData.holdings[s.code]) ? Number(sData.holdings[s.code].qty) : 0;
         if (currentQty < qty) {
@@ -2244,7 +2265,7 @@
         pushSingleStudentToCloud(currentStudentName);
         renderAll();
         const pSign = tradeProfit >= 0 ? '+' : '';
-        showOrderToast(`🍪 ${s.name} ${qty}주 매도 확정! (실현손익: ${pSign}${fmtCookie(tradeProfit)}쿠키 / ${pSign}${tradeRate}%)`, 'sell');
+        showOrderToast(`💰 ${s.name} ${qty}주 매도 확정! (실현손익: ${pSign}${fmtMoney(tradeProfit)} / ${pSign}${tradeRate}%)`, 'sell');
       }
     }
 
@@ -2296,7 +2317,7 @@
       pushSingleStudentToCloud(currentStudentName);
       renderAll();
       const pSign = batchProfit >= 0 ? '+' : '';
-      showOrderToast(`🍪 전량 매도 확정! (이번 실현손익: ${pSign}${fmtCookie(batchProfit)}쿠키)`, "sell");
+      showOrderToast(`💰 전량 매도 확정! (이번 실현손익: ${pSign}${fmtMoney(batchProfit)})`, "sell");
     }
 
     function aiRandomBuy() {
@@ -2304,7 +2325,7 @@
       const sData = students[currentStudentName];
       const minStockPrice = Math.min(...stocks.map(s => round3(s.price)));
       if (round3(sData.cash) < minStockPrice) {
-        showOrderToast(`❌ 쿠키가 부족하여 AI 매수를 실행할 수 없습니다!`, "error");
+        showOrderToast(`❌ 잔액이 부족하여 AI 매수를 실행할 수 없습니다!`, "error");
         return;
       }
       let loopSafety = 0;
@@ -2349,7 +2370,7 @@
 
       pushSingleStudentToCloud(currentStudentName);
       renderAll();
-      showOrderToast(`🤖 [${currentStudentName}] AI 분산 매수 완료! (${fmtCookie(totalSpent)}쿠키 투자)`, "success");
+      showOrderToast(`🤖 [${currentStudentName}] AI 분산 매수 완료! (${fmtMoney(totalSpent)} 투자)`, "success");
     }
 
     function switchMainView(view) {
@@ -2382,9 +2403,10 @@
 
     function renderAll() {
       ensureActiveAccountAndStock();
+      updateStaticUnitLabels();
       renderTurnHeaderUI();
       const seedEl = document.getElementById('initSeedMoneyDisplay');
-      if (seedEl) seedEl.textContent = `${fmtCookie(seedMoney)}쿠키`;
+      if (seedEl) seedEl.textContent = fmtMoney(seedMoney);
       renderStudentSelector();
       renderStockList();
       renderDetailView();
@@ -2464,10 +2486,10 @@
     function renderStudentHUD() {
       document.getElementById('hudStudentName').textContent = currentStudentName;
       const stats = getStudentStats(currentStudentName);
-      document.getElementById('studentCashDisplay').textContent = `${fmtCookie(stats.cash)}쿠키`;
+      document.getElementById('studentCashDisplay').textContent = fmtMoney(stats.cash);
       const depEl = document.getElementById('studentDepositDisplay');
-      if (depEl) depEl.textContent = `${fmtCookie(stats.depositValue)}쿠키`;
-      document.getElementById('studentTotalAssetDisplay').textContent = `${fmtCookie(stats.totalAsset)}쿠키`;
+      if (depEl) depEl.textContent = fmtMoney(stats.depositValue);
+      document.getElementById('studentTotalAssetDisplay').textContent = fmtMoney(stats.totalAsset);
 
       const tSign = stats.profitRate > 0 ? '+' : '';
       const tColor = stats.profitRate > 0 ? 'price-up' : (stats.profitRate < 0 ? 'price-down' : 'text-slate-400');
@@ -2479,16 +2501,16 @@
       const pColor = stats.realizedProfit > 0 ? 'price-up' : (stats.realizedProfit < 0 ? 'price-down' : 'text-slate-200');
 
       const rpEl = document.getElementById('studentRealizedProfitDisplay');
-      rpEl.textContent = `${pSign}${fmtCookie(stats.realizedProfit)}쿠키`;
+      rpEl.textContent = `${pSign}${fmtMoney(stats.realizedProfit)}`;
       rpEl.className = `font-black ${pColor}`;
 
       const rrEl = document.getElementById('studentRealizedRateDisplay');
       rrEl.textContent = `${pSign}${stats.realizedRate.toFixed(2)}%`;
       rrEl.className = `font-black ${pColor}`;
 
-      document.getElementById('summaryInvestedCost').textContent = `${fmtCookie(stats.realizedCost)}쿠키`;
+      document.getElementById('summaryInvestedCost').textContent = fmtMoney(stats.realizedCost);
       const sumRp = document.getElementById('summaryRealizedProfit');
-      sumRp.textContent = `${pSign}${fmtCookie(stats.realizedProfit)}쿠키`;
+      sumRp.textContent = `${pSign}${fmtMoney(stats.realizedProfit)}`;
       sumRp.className = `font-black text-sm ${pColor}`;
 
       const sumRr = document.getElementById('summaryRealizedRate');
@@ -2498,7 +2520,7 @@
       const uSign = stats.unrealizedProfit > 0 ? '+' : '';
       const uColor = stats.unrealizedProfit > 0 ? 'price-up' : (stats.unrealizedProfit < 0 ? 'price-down' : 'text-slate-400');
       const sumUp = document.getElementById('summaryUnrealizedProfit');
-      sumUp.textContent = `${uSign}${fmtCookie(stats.unrealizedProfit)}쿠키 (${uSign}${stats.unrealizedRate.toFixed(2)}%)`;
+      sumUp.textContent = `${uSign}${fmtMoney(stats.unrealizedProfit)} (${uSign}${stats.unrealizedRate.toFixed(2)}%)`;
       sumUp.className = `font-bold text-sm ${uColor}`;
     }
 
@@ -2529,8 +2551,8 @@
           <tr class="hover:bg-slate-800/30">
             <td class="py-1.5 font-bold text-slate-200 cursor-pointer" onclick="selectStock('${s.code}')">${s.name}</td>
             <td class="py-1.5 font-bold text-slate-100">${qty.toLocaleString()}주</td>
-            <td class="py-1.5 text-slate-400">${fmtCookie(avgPrice)}쿠키</td>
-            <td class="py-1.5 font-bold ${colorClass}">${sign}${fmtCookie(profit)}쿠키</td>
+            <td class="py-1.5 text-slate-400">${fmtMoney(avgPrice)}</td>
+            <td class="py-1.5 font-bold ${colorClass}">${sign}${fmtMoney(profit)}</td>
             <td class="py-1.5 text-right font-bold ${colorClass}">${sign}${profitRate.toFixed(2)}%</td>
           </tr>
         `;
@@ -2583,8 +2605,8 @@
           : `<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 font-sans font-black text-[10px]">매도</span>`;
 
         const priceFlow = isBuy
-          ? `<span class="text-slate-300">${fmtCookie(l.price)}쿠키</span>`
-          : `<span class="text-slate-400">${fmtCookie(l.avgBuyPrice ?? 0)}</span> <span class="text-slate-600">➔</span> <span class="text-slate-100 font-bold">${fmtCookie(l.price)}</span>`;
+          ? `<span class="text-slate-300">${fmtMoney(l.price)}</span>`
+          : `<span class="text-slate-400">${fmtCookie(l.avgBuyPrice ?? 0)}</span> <span class="text-slate-600">➔</span> <span class="text-slate-100 font-bold">${fmtMoney(l.price)}</span>`;
 
         let resultCell = `<span class="text-slate-500 font-sans">보유 편입</span>`;
         if (!isBuy && l.profit !== null && l.profit !== undefined) {
@@ -2592,7 +2614,7 @@
           const r = Number(l.profitRate || 0);
           const sign = p > 0 ? '+' : '';
           const colorCls = p > 0 ? 'price-up' : (p < 0 ? 'price-down' : 'text-slate-300');
-          resultCell = `<span class="font-black ${colorCls}">${sign}${fmtCookie(p)}쿠키 (${sign}${r.toFixed(2)}%)</span>`;
+          resultCell = `<span class="font-black ${colorCls}">${sign}${fmtMoney(p)} (${sign}${r.toFixed(2)}%)</span>`;
         }
 
         return `
@@ -2602,7 +2624,7 @@
             <td class="py-1.5 px-1 font-sans font-bold text-slate-200 cursor-pointer hover:underline" onclick="selectStock('${l.code}')">${l.stockName}</td>
             <td class="py-1.5 px-1 text-right text-slate-200">${Number(l.qty).toLocaleString()}주</td>
             <td class="py-1.5 px-1 text-right whitespace-nowrap">${priceFlow}</td>
-            <td class="py-1.5 px-1 text-right font-bold text-slate-200">${fmtCookie(l.totalAmount)}쿠키</td>
+            <td class="py-1.5 px-1 text-right font-bold text-slate-200">${fmtMoney(l.totalAmount)}</td>
             <td class="py-1.5 px-1 text-right whitespace-nowrap">${resultCell}</td>
           </tr>
         `;
@@ -2643,7 +2665,7 @@
               ${isCurrent ? `<span class="text-[9px] px-1 py-0.1 rounded bg-indigo-600 text-white font-bold">본인</span>` : ''}
             </td>
             <td class="py-1.5 text-right font-bold text-slate-100">${h.qty.toLocaleString()}주</td>
-            <td class="py-1.5 text-right text-slate-300">${fmtCookie(h.evalValue)}쿠키</td>
+            <td class="py-1.5 text-right text-slate-300">${fmtMoney(h.evalValue)}</td>
             <td class="py-1.5 text-right text-indigo-400 font-bold">${sharePercent}%</td>
           </tr>
         `;
@@ -2720,12 +2742,12 @@
               <span>${item.name}</span>
               ${isCurrent ? `<span class="text-[9px] px-1.5 py-0.2 rounded bg-indigo-600 text-white font-bold">내 계좌</span>` : ''}
             </td>
-            <td class="py-3 px-3 text-right text-emerald-400/90">${fmtCookie(item.cash)}쿠키</td>
-            <td class="py-3 px-3 text-right text-sky-400/90">${fmtCookie(item.depositValue)}쿠키</td>
-            <td class="py-3 px-3 text-right text-slate-300">${fmtCookie(item.stockValue)}쿠키</td>
-            <td class="py-3 px-3 text-right font-black text-slate-100 text-sm ${hiAsset}">${fmtCookie(item.totalAsset)}쿠키</td>
+            <td class="py-3 px-3 text-right text-emerald-400/90">${fmtMoney(item.cash)}</td>
+            <td class="py-3 px-3 text-right text-sky-400/90">${fmtMoney(item.depositValue)}</td>
+            <td class="py-3 px-3 text-right text-slate-300">${fmtMoney(item.stockValue)}</td>
+            <td class="py-3 px-3 text-right font-black text-slate-100 text-sm ${hiAsset}">${fmtMoney(item.totalAsset)}</td>
             <td class="py-3 px-3 text-right font-extrabold ${tColor} ${hiRate}">${tSign}${item.profitRate.toFixed(2)}%</td>
-            <td class="py-3 px-3 text-right font-black border-l border-slate-800/80 ${rColor} ${hiRealProfit}">${rSign}${fmtCookie(item.realizedProfit)}쿠키</td>
+            <td class="py-3 px-3 text-right font-black border-l border-slate-800/80 ${rColor} ${hiRealProfit}">${rSign}${fmtMoney(item.realizedProfit)}</td>
             <td class="py-3 px-3 text-right font-extrabold ${rColor} ${hiRealRate}">${rSign}${item.realizedRate.toFixed(2)}%</td>
             <td class="py-3 px-3 text-center">${actionBtn}</td>
           </tr>
@@ -2773,7 +2795,7 @@
               <div class="text-[10px] font-mono text-slate-500 mt-0.5">${s.code}</div>
             </div>
             <div class="text-right font-mono">
-              <div class="font-bold text-xs text-slate-100">${fmtCookie(s.price)}쿠키</div>
+              <div class="font-bold text-xs text-slate-100">${fmtMoney(s.price)}</div>
               <div class="text-[11px] font-semibold ${colorClass}">${sign}${Number(s.rate).toFixed(2)}%</div>
             </div>
           </div>
@@ -2795,14 +2817,14 @@
 
       document.getElementById('detailStockName').textContent = s.name;
       document.getElementById('detailStockCode').textContent = s.code;
-      document.getElementById('detailPrice').textContent = `${fmtCookie(s.price)}쿠키`;
+      document.getElementById('detailPrice').textContent = fmtMoney(s.price);
 
       const isUp = s.change > 0, isDown = s.change < 0;
       const sign = isUp ? '+' : '';
       const colorClass = isUp ? 'price-up' : (isDown ? 'price-down' : 'text-slate-400');
 
       const detailDiff = document.getElementById('detailDiff');
-      detailDiff.textContent = `${sign}${fmtCookie(s.change)}쿠키 (${sign}${Number(s.rate).toFixed(2)}%)`;
+      detailDiff.textContent = `${sign}${fmtMoney(s.change)} (${sign}${Number(s.rate).toFixed(2)}%)`;
       detailDiff.className = `text-xs font-bold font-mono ${colorClass}`;
 
       const limitBadge = document.getElementById('limitBadge');
@@ -2816,10 +2838,10 @@
         limitBadge.className = 'hidden';
       }
 
-      document.getElementById('detailUpperLimit').textContent = `${fmtCookie(round3(s.basePrice) * 1.30)}쿠키`;
-      document.getElementById('detailBasePrice').textContent = `${fmtCookie(s.basePrice)}쿠키`;
-      document.getElementById('detailLowerLimit').textContent = `${fmtCookie(round3(s.basePrice) * 0.70)}쿠키`;
-      document.getElementById('orderUnitPriceDisplay').textContent = `${fmtCookie(s.price)}쿠키`;
+      document.getElementById('detailUpperLimit').textContent = fmtMoney(round3(s.basePrice) * 1.30);
+      document.getElementById('detailBasePrice').textContent = fmtMoney(s.basePrice);
+      document.getElementById('detailLowerLimit').textContent = fmtMoney(round3(s.basePrice) * 0.70);
+      document.getElementById('orderUnitPriceDisplay').textContent = fmtMoney(s.price);
 
       updateChart(s);
     }
@@ -2861,13 +2883,13 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (ctx) => `${fmtCookie(ctx.parsed.y)}쿠키`
+                label: (ctx) => fmtMoney(ctx.parsed.y)
               }
             }
           },
           scales: {
             x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b', font: { size: 10 } } },
-            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b', font: { size: 10 }, callback: val => fmtCookie(val) + '쿠키' } }
+            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b', font: { size: 10 }, callback: val => fmtMoney(val) } }
           }
         }
       });
@@ -2912,7 +2934,7 @@
       if (!s) return;
       const qty = Math.max(1, parseInt(document.getElementById('orderQtyInput').value) || 1);
       const totalOrderVal = round3(qty * round3(s.price));
-      document.getElementById('orderTotalPriceDisplay').textContent = `${fmtCookie(totalOrderVal)}쿠키`;
+      document.getElementById('orderTotalPriceDisplay').textContent = fmtMoney(totalOrderVal);
 
       const maxAffordableDisplay = document.getElementById('maxAffordableDisplay');
       const expEl = document.getElementById('expectedRealizedDisplay');
@@ -2931,7 +2953,7 @@
             const estProfit = round3((round3(s.price) - avg) * Math.min(qty, holdingQty));
             const estRate = avg > 0 ? (((round3(s.price) - avg) / avg) * 100).toFixed(2) : "0.00";
             const sign = estProfit >= 0 ? '+' : '';
-            expEl.textContent = `${sign}${fmtCookie(estProfit)}쿠키 (${sign}${estRate}%)`;
+            expEl.textContent = `${sign}${fmtMoney(estProfit)} (${sign}${estRate}%)`;
             expEl.className = estProfit >= 0 ? "price-up font-bold" : "price-down font-bold";
           } else {
             expEl.textContent = "보유 없음";
@@ -2966,7 +2988,7 @@
       document.getElementById('limitNewsItemsContainer').innerHTML = limitList.map(item => `
         <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-slate-800 space-y-1.5 text-xs">
           <div class="flex items-center justify-between">
-            <span class="font-extrabold text-sm text-slate-100">${item.stock.name} (${fmtCookie(item.stock.price)}쿠키)</span>
+            <span class="font-extrabold text-sm text-slate-100">${item.stock.name} (${fmtMoney(item.stock.price)})</span>
             <span class="text-[10px] font-black px-2 py-0.5 rounded border ${item.type === 'UP' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-blue-500/20 text-blue-300 border-blue-500/40'}">${item.type === 'UP' ? '🔥 상한가 (+30%)' : '🧊 하한가 (-30%)'}</span>
           </div>
           <p class="text-xs text-slate-300 bg-slate-950/60 p-2.5 rounded-xl">📰 <strong>[특보]</strong> ${item.news}</p>
@@ -3008,7 +3030,7 @@
       const dayDiffRate = prevAsset === 0 ? 0 : (dayDiff / prevAsset) * 100;
       const sign = dayDiff >= 0 ? '+' : '';
       const returnEl = document.getElementById('summaryStudentDailyReturn');
-      returnEl.textContent = `${sign}${fmtCookie(dayDiff)}쿠키 (${sign}${dayDiffRate.toFixed(2)}%)`;
+      returnEl.textContent = `${sign}${fmtMoney(dayDiff)} (${sign}${dayDiffRate.toFixed(2)}%)`;
       returnEl.className = `font-mono font-bold text-sm ${dayDiff >= 0 ? 'text-rose-400' : 'text-blue-400'}`;
 
       modal.classList.remove('hidden');
@@ -3024,7 +3046,7 @@
 
     function saveSnapshotBeforeTurn() {
       localStorage.setItem(getSnapshotKeyForRoom(currentRoomId), JSON.stringify({
-        roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
+        roomCustomTitle, currencyUnit, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
       }));
       updateUndoButtonState();
     }
@@ -3033,7 +3055,9 @@
       const snapshot = localStorage.getItem(getSnapshotKeyForRoom(currentRoomId));
       if (!snapshot) return;
       const data = JSON.parse(snapshot);
-      roomCustomTitle = data.roomCustomTitle || ""; roomTeacherPin = data.roomTeacherPin || "10101";
+      roomCustomTitle = data.roomCustomTitle || "";
+      currencyUnit = (data.currencyUnit && String(data.currencyUnit).trim()) ? String(data.currencyUnit).trim() : "쿠키";
+      roomTeacherPin = data.roomTeacherPin || "10101";
       timeMode = data.timeMode || "manual"; lastClosedDate = data.lastClosedDate || "";
       marketDay = data.marketDay; seedMoney = data.seedMoney !== undefined ? round3(data.seedMoney) : 0;
       depositRates = data.depositRates || { d15: 2, d30: 3 };
@@ -3043,6 +3067,7 @@
       localStorage.removeItem(getSnapshotKeyForRoom(currentRoomId));
       updateUndoButtonState();
       pushFullStateToCloud();
+      updateRoomSelectorUI();
       renderAll();
       showOrderToast(`↩️ ${marketDay}일차 상태로 되돌렸습니다.`, "sell");
     }
@@ -3058,10 +3083,10 @@
     function exportBackupFile() {
       const labelName = roomCustomTitle || ROOM_LABELS[currentRoomId];
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-        roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
+        roomCustomTitle, currencyUnit, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
       }, null, 2));
       const a = document.createElement('a');
-      a.href = dataStr; a.download = `학급쿠키투자_${labelName}_${marketDay}일차_백업.json`;
+      a.href = dataStr; a.download = `학급모의투자_${labelName}_${marketDay}일차_백업.json`;
       document.body.appendChild(a); a.click(); a.remove();
     }
 
@@ -3072,7 +3097,9 @@
       reader.onload = function(e) {
         try {
           const data = JSON.parse(e.target.result);
-          roomCustomTitle = data.roomCustomTitle || ""; roomTeacherPin = data.roomTeacherPin || "10101";
+          roomCustomTitle = data.roomCustomTitle || "";
+          currencyUnit = (data.currencyUnit && String(data.currencyUnit).trim()) ? String(data.currencyUnit).trim() : "쿠키";
+          roomTeacherPin = data.roomTeacherPin || "10101";
           timeMode = data.timeMode || "manual"; lastClosedDate = data.lastClosedDate || "";
           marketDay = data.marketDay || 1;
           seedMoney = data.seedMoney !== undefined ? round3(data.seedMoney) : 0;
@@ -3086,6 +3113,7 @@
           prevTurnStudentAssets = data.prevTurnStudentAssets || {};
           prevTurnStudentRanks = data.prevTurnStudentRanks || {};
           pushFullStateToCloud();
+          updateRoomSelectorUI();
           renderAll();
           showOrderToast("✅ 백업 파일이 성공적으로 복원되었습니다!", "success");
         } catch (err) {
@@ -3099,6 +3127,7 @@
     function openClassSetupModal() {
       if (!isTeacherMode) return;
       document.getElementById('setupRoomCustomTitleInput').value = roomCustomTitle;
+      document.getElementById('setupCurrencyUnitInput').value = currencyUnit;
       document.getElementById('setupRoomTeacherPinInput').value = roomTeacherPin || "10101";
       const radios = document.querySelectorAll('input[name="setupTimeMode"]');
       radios.forEach(r => { r.checked = (r.value === timeMode); });
@@ -3162,6 +3191,8 @@
       }
 
       roomCustomTitle = document.getElementById('setupRoomCustomTitleInput').value.trim();
+      const inputUnit = document.getElementById('setupCurrencyUnitInput').value.trim();
+      currencyUnit = inputUnit || "쿠키";
       roomTeacherPin = document.getElementById('setupRoomTeacherPinInput').value.trim() || "10101";
 
       const selectedModeEl = document.querySelector('input[name="setupTimeMode"]:checked');
@@ -3215,19 +3246,26 @@
       renderAll();
       renderStudentLoginGrid();
       closeClassSetupModal();
-      showOrderToast(`✅ 학급 설정(${timeMode === 'realtime' ? '실제 날짜 16시 마감' : '교사 수동 마감'})이 배포되었습니다!`, "success");
+      showOrderToast(`✅ 학급 설정(화폐단위: ${currencyUnit})이 배포되었습니다!`, "success");
     }
 
     function resetAllGameData() {
-      if (!confirm(`정말로 모든 학생의 쿠키와 정기예금, 매매 이력을 초기화하고 1일차로 되돌리시겠습니까?`)) return;
+      if (!confirm(`정말로 모든 학생의 자산과 정기예금, 매매 이력을 초기화하고 1일차로 되돌리시겠습니까?`)) return;
+      const keepUnit = currencyUnit;
+      const keepTitle = roomCustomTitle;
+      const keepPin = roomTeacherPin;
       localStorage.removeItem(getLocalKeyForRoom(currentRoomId));
       localStorage.removeItem(getSnapshotKeyForRoom(currentRoomId));
       setupDefaults();
+      currencyUnit = keepUnit;
+      roomCustomTitle = keepTitle;
+      roomTeacherPin = keepPin;
       pushFullStateToCloud();
+      updateRoomSelectorUI();
       renderAll();
       renderStudentLoginGrid();
       closeClassSetupModal();
-      showOrderToast(`🔄 전체 데이터가 1일차(초기 예수금 0.000쿠키)로 초기화되었습니다.`, "sell");
+      showOrderToast(`🔄 전체 데이터가 1일차(초기 예수금 ${fmtMoney(0)})로 초기화되었습니다.`, "sell");
     }
 
     window.addEventListener('load', () => {
