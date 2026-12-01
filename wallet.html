@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#090d16">
-  <title>내 잔고 확인 - ClassPay</title>
+  <title>내 쿠키 잔고 확인 - ClassPay</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -14,30 +14,43 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap');
-    * { font-family: 'Pretendard', sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    html, body { height: 100%; overflow-x: hidden; background-color: #090d16; }
+    * {
+      font-family: 'Pretendard', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      background-color: #090d16;
+    }
     .wallet-gradient { background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #4f46e5 100%); }
   </style>
 </head>
 <body class="text-slate-100 flex flex-col items-center">
 
+  <!-- 알림 토스트 -->
   <div id="toastBanner" class="fixed top-3 left-3 right-3 max-w-md mx-auto z-50 hidden items-center justify-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border text-xs font-black transition-all">
     <span id="toastText">알림</span>
   </div>
 
+  <!-- 스마트폰 풀스크린 래퍼 -->
   <div class="w-full max-w-md min-h-screen bg-slate-950 flex flex-col relative pb-8 shadow-2xl">
 
+    <!-- 상단 헤더 -->
     <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-xl wallet-gradient flex items-center justify-center text-white font-black text-sm shadow">
-          <i class="fa-solid fa-wallet"></i>
+          <i class="fa-solid fa-cookie-bite"></i>
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <span class="font-black text-sm text-white tracking-tight">내 <span class="cu">쿠키</span> 지갑</span>
+            <span class="font-black text-sm text-white tracking-tight">내 쿠키 지갑</span>
             <span id="roomBadgeLabel" class="bg-indigo-950 border border-indigo-500/60 text-sky-300 font-black text-[11px] px-2 py-0.5 rounded-lg">연수학급</span>
           </div>
-          <span class="text-[10px] text-slate-400 font-bold block leading-tight">학생 전용 잔고 · 영수증 조회</span>
+          <span class="text-[10px] text-slate-400 font-bold block leading-tight">학생 전용 잔고 · 영수증 · 주식 이력</span>
         </div>
       </div>
 
@@ -51,19 +64,21 @@
       </div>
     </header>
 
-    <!-- 1. 학생 로그인 화면 -->
+    <!-- ================= 1. 학생 로그인 화면 ================= -->
     <main id="loginSection" class="flex-1 p-4 flex flex-col justify-center space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
         <div class="text-center space-y-1">
           <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center mx-auto text-xl mb-2">
             <i class="fa-solid fa-wallet"></i>
           </div>
-          <h1 class="text-lg font-black text-white">내 <span class="cu">쿠키</span> 잔고 확인하기</h1>
+          <h1 class="text-lg font-black text-white">내 쿠키 잔고 확인하기</h1>
           <p class="text-xs text-slate-400">본인 이름을 선택하고 비밀번호를 입력하세요.</p>
         </div>
 
+        <!-- STEP 1: 학생 이름 버튼 그리드 -->
         <div id="studentNameGrid" class="grid grid-cols-3 gap-2 max-h-72 overflow-y-auto p-0.5"></div>
 
+        <!-- STEP 2: 비밀번호 입력 폼 -->
         <div id="pinInputBox" class="hidden flex-col items-center space-y-3 bg-slate-950 p-4 rounded-2xl border border-indigo-500/40">
           <div class="text-sm font-black text-white">
             <span id="selectedPinStudentName" class="text-amber-300">-</span> 학생 비밀번호
@@ -82,13 +97,14 @@
       </a>
     </main>
 
-    <!-- 2. 본인 잔고 & 영수증 화면 -->
+    <!-- ================= 2. 본인 잔고 & 영수증 & 주식 매매 이력 화면 ================= -->
     <main id="walletSection" class="hidden flex-1 p-4 space-y-4">
 
+      <!-- 내 쿠키 지갑 카드 -->
       <div class="wallet-gradient rounded-3xl p-5 text-white shadow-xl space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <span class="text-[11px] text-sky-200 font-bold block" id="walletRoomTitle">연수학급 계좌</span>
+            <span class="text-[11px] text-sky-200 font-bold block" id="walletRoomTitle">연수학급 쿠키 계좌</span>
             <div class="flex items-baseline gap-1.5 mt-0.5">
               <h2 id="myStudentName" class="text-2xl font-black tracking-tight">-</h2>
               <span class="text-xs text-sky-100 font-bold">학생</span>
@@ -100,15 +116,16 @@
         </div>
 
         <div class="bg-slate-950/40 rounded-2xl p-4 border border-white/15">
-          <div class="text-[11px] text-sky-200 font-bold">현재 사용 가능한 <span class="cu">쿠키</span> (예수금)</div>
-          <div id="myCashDisplay" class="text-3xl font-black font-mono tracking-tight text-amber-300 mt-1">0</div>
+          <div class="text-[11px] text-sky-200 font-bold">현재 사용 가능한 쿠키 (예수금)</div>
+          <div id="myCashDisplay" class="text-3xl font-black font-mono tracking-tight text-amber-300 mt-1">0쿠키</div>
           <div class="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-white/10 text-xs font-mono text-sky-100">
-            <div>주식 평가액: <strong id="myStockDisplay" class="text-white">0</strong></div>
-            <div class="text-right">총 자산: <strong id="myTotalDisplay" class="text-white">0</strong></div>
+            <div>주식 평가액: <strong id="myStockDisplay" class="text-white">0쿠키</strong></div>
+            <div class="text-right">총 자산: <strong id="myTotalDisplay" class="text-white">0쿠키</strong></div>
           </div>
         </div>
       </div>
 
+      <!-- 주식 거래소 바로가기 배너 버튼 -->
       <a href="index.html" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 active:scale-95 text-white font-black text-sm shadow-lg flex items-center justify-between transition-all">
         <span class="flex items-center gap-2">
           <i class="fa-solid fa-chart-line text-amber-300"></i>
@@ -117,14 +134,28 @@
         <i class="fa-solid fa-chevron-right text-xs text-indigo-200"></i>
       </a>
 
-      <div class="bg-slate-900 rounded-3xl p-4 border border-slate-800 space-y-3 shadow-xl">
+      <!-- 메인 전환 탭: [쿠키 입출금 내역] vs [주식 매수·매도 이력] -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 text-xs font-black">
+        <button type="button" id="mainTab_pay" onclick="switchWalletMainTab('pay')"
+          class="py-2.5 rounded-xl bg-sky-600 text-white shadow flex items-center justify-center gap-1.5 transition-all">
+          <i class="fa-solid fa-receipt"></i><span>쿠키 입출금 내역</span>
+        </button>
+        <button type="button" id="mainTab_trade" onclick="switchWalletMainTab('trade')"
+          class="py-2.5 rounded-xl text-slate-400 flex items-center justify-center gap-1.5 transition-all">
+          <i class="fa-solid fa-clock-rotate-left"></i><span>주식 매수·매도 이력</span>
+        </button>
+      </div>
+
+      <!-- [탭 1] 본인 입출금 / 결제 영수증 내역 -->
+      <div id="payLogsPanel" class="bg-slate-900 rounded-3xl p-4 border border-slate-800 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-black text-slate-200">
-            <i class="fa-solid fa-receipt text-sky-400 mr-1.5"></i>내 <span class="cu">쿠키</span> 사용 · 입금 내역
+            <i class="fa-solid fa-receipt text-sky-400 mr-1.5"></i>내 쿠키 사용 · 입금 내역
           </h3>
           <span id="logCountBadge" class="text-[10px] text-slate-400 font-bold">0건</span>
         </div>
 
+        <!-- 내역 필터 탭 -->
         <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-black">
           <button type="button" id="filterBtn_all" onclick="setLogFilter('all')" class="py-1.5 rounded-lg bg-indigo-600 text-white shadow">전체</button>
           <button type="button" id="filterBtn_withdraw" onclick="setLogFilter('withdraw')" class="py-1.5 rounded-lg text-slate-400">쓴 내역 (-)</button>
@@ -134,13 +165,45 @@
         <div id="myTxList" class="divide-y divide-slate-800/70 max-h-80 overflow-y-auto text-xs"></div>
       </div>
 
+      <!-- [탭 2] 주식 매수·매도 체결 이력 패널 -->
+      <div id="tradeLogsPanel" class="hidden bg-slate-900 rounded-3xl p-4 border border-slate-800 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black text-slate-200">
+            <i class="fa-solid fa-chart-column text-amber-400 mr-1.5"></i>내 주식 매수 · 매도 이력
+          </h3>
+          <span id="walletTradeCountBadge" class="text-[10px] text-slate-400 font-bold">0건</span>
+        </div>
+
+        <!-- 누적 실현손익 요약 카드 -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-3 rounded-2xl border border-slate-800 text-xs font-mono">
+          <div>
+            <span class="text-[10px] text-slate-400 font-sans block">누적 실현손익 (확정)</span>
+            <strong id="walletRealizedProfit" class="text-sm font-black text-slate-200">0쿠키</strong>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-slate-400 font-sans block">누적 실현수익률</span>
+            <strong id="walletRealizedRate" class="text-sm font-black text-slate-200">0.00%</strong>
+          </div>
+        </div>
+
+        <!-- 매수/매도 필터 탭 -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-black">
+          <button type="button" id="wTradeFilter_all" onclick="setWalletTradeFilter('all')" class="py-1.5 rounded-lg bg-indigo-600 text-white shadow">전체</button>
+          <button type="button" id="wTradeFilter_buy" onclick="setWalletTradeFilter('buy')" class="py-1.5 rounded-lg text-slate-400">매수만</button>
+          <button type="button" id="wTradeFilter_sell" onclick="setWalletTradeFilter('sell')" class="py-1.5 rounded-lg text-slate-400">매도만</button>
+        </div>
+
+        <div id="myStockTradeList" class="divide-y divide-slate-800/70 max-h-80 overflow-y-auto text-xs"></div>
+      </div>
+
     </main>
 
   </div>
 
+  <!-- 내 QR 팝업 모달 -->
   <div id="myQrModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white text-slate-900 w-full max-w-xs p-6 rounded-3xl shadow-2xl flex flex-col items-center text-center space-y-3">
-      <div class="text-xs font-black text-blue-600" id="modalQrRoomTitle">연수학급 학급페이 QR</div>
+      <div class="text-xs font-black text-blue-600" id="modalQrRoomTitle">연수학급 쿠키페이 QR</div>
       <h3 class="text-xl font-black text-slate-900" id="modalQrStudentName">-</h3>
       <div id="singleQrBox" class="p-4 bg-white border-4 border-blue-600 rounded-2xl"></div>
       <p class="text-[11px] text-slate-500">매점이나 쿠폰샵 결제 시 점원에게 보여주세요.</p>
@@ -149,12 +212,14 @@
   </div>
 
   <script>
-    const DEFAULT_FIREBASE_DB_URL = "내주소";
+    /* =================================================================================
+       ★ [연수 선생님 필수 수정 구간] 본인 학급의 Firebase Realtime Database 주소 입력 ★
+       ---------------------------------------------------------------------------------
+       index.html, pay.html과 동일한 Firebase DB 주소를 입력하세요.
+       ================================================================================= */
+    const DEFAULT_FIREBASE_DB_URL = "https://my-class-stock-default-rtdb.firebaseio.com/";
     const FIREBASE_ROOT_PATH = "kosdaq_training_room";
     const STORAGE_KEY_MY_WALLET_NAME = "class_stock_cookie_my_name_class_1";
-
-    // ★ index.html 설정과 자동 연동되는 화폐 단위 ★
-    let currencyUnit = "쿠키";
 
     let roomCustomTitle = "";
     let stocks = [];
@@ -163,20 +228,18 @@
 
     let loggedInStudent = "";
     let pendingStudent = "";
+    let currentMainTab = "pay";
     let currentFilter = "all";
+    let currentTradeFilter = "all";
     let toastTimer = null;
 
     function round3(num) {
       return Math.round((Number(num) + Number.EPSILON) * 1000) / 1000;
     }
 
-    function fmtNum(num) {
+    function fmtCookie(num) {
       const val = round3(Number(num) || 0);
       return val.toLocaleString('ko-KR', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
-    }
-
-    function syncCurrencyUI() {
-      document.querySelectorAll('.cu').forEach(el => { el.textContent = currencyUnit; });
     }
 
     function showToast(msg, type = 'error') {
@@ -190,6 +253,25 @@
       toastTimer = setTimeout(() => { banner.classList.add('hidden'); banner.classList.remove('flex'); }, 2400);
     }
 
+    function normalizeTradeLogs(rawLogs) {
+      if (!rawLogs) return [];
+      const arr = Array.isArray(rawLogs) ? rawLogs : Object.values(rawLogs);
+      return arr.filter(l => l && l.stockName).map(l => ({
+        id: l.id || String(l.time || Date.now()),
+        type: l.type === 'sell' ? 'sell' : 'buy',
+        code: String(l.code || ''),
+        stockName: String(l.stockName || ''),
+        qty: Number(l.qty) || 0,
+        price: round3(l.price),
+        totalAmount: round3(l.totalAmount),
+        avgBuyPrice: l.avgBuyPrice !== undefined ? round3(l.avgBuyPrice) : null,
+        profit: l.profit !== undefined ? round3(l.profit) : null,
+        profitRate: l.profitRate !== undefined ? Number(l.profitRate) : null,
+        day: Number(l.day) || 1,
+        time: Number(l.time) || Date.now()
+      })).sort((a, b) => b.time - a.time);
+    }
+
     function connectFirebase() {
       if (!firebase.apps.length) {
         firebase.initializeApp({ databaseURL: DEFAULT_FIREBASE_DB_URL });
@@ -198,10 +280,6 @@
       db.ref(FIREBASE_ROOT_PATH).on('value', (snap) => {
         const data = snap.val();
         if (!data || !data.students) return;
-
-        // ★ index.html 설정에서 저장된 화폐 단위 자동 반영 ★
-        currencyUnit = (data.currencyUnit || data.currencyName || data.currency || "쿠키").trim();
-        syncCurrencyUI();
 
         roomCustomTitle = data.roomCustomTitle || "연수학급";
         stocks = Array.isArray(data.stocks) ? data.stocks : Object.values(data.stocks || {});
@@ -234,14 +312,16 @@
       document.getElementById('studentPinField').value = "";
       document.getElementById('studentNameGrid').classList.add('hidden');
       const pinBox = document.getElementById('pinInputBox');
-      pinBox.classList.remove('hidden'); pinBox.classList.add('flex');
+      pinBox.classList.remove('hidden');
+      pinBox.classList.add('flex');
       setTimeout(() => document.getElementById('studentPinField').focus(), 80);
     }
 
     function cancelPinBox() {
       pendingStudent = "";
       const pinBox = document.getElementById('pinInputBox');
-      pinBox.classList.add('hidden'); pinBox.classList.remove('flex');
+      pinBox.classList.add('hidden');
+      pinBox.classList.remove('flex');
       document.getElementById('studentNameGrid').classList.remove('hidden');
     }
 
@@ -278,6 +358,28 @@
       cancelPinBox();
     }
 
+    function switchWalletMainTab(tab) {
+      currentMainTab = tab;
+      const payTab = document.getElementById('mainTab_pay');
+      const tradeTab = document.getElementById('mainTab_trade');
+      const payPanel = document.getElementById('payLogsPanel');
+      const tradePanel = document.getElementById('tradeLogsPanel');
+
+      if (tab === 'pay') {
+        payTab.className = "py-2.5 rounded-xl bg-sky-600 text-white shadow flex items-center justify-center gap-1.5 transition-all";
+        tradeTab.className = "py-2.5 rounded-xl text-slate-400 flex items-center justify-center gap-1.5 transition-all";
+        payPanel.classList.remove('hidden');
+        tradePanel.classList.add('hidden');
+        renderMyTxList();
+      } else {
+        tradeTab.className = "py-2.5 rounded-xl bg-amber-500 text-slate-950 shadow flex items-center justify-center gap-1.5 transition-all";
+        payTab.className = "py-2.5 rounded-xl text-slate-400 flex items-center justify-center gap-1.5 transition-all";
+        tradePanel.classList.remove('hidden');
+        payPanel.classList.add('hidden');
+        renderMyStockTradeList();
+      }
+    }
+
     function renderWalletDashboard() {
       const sData = students[loggedInStudent];
       if (!sData) return;
@@ -287,24 +389,56 @@
       if (sData.holdings) {
         Object.entries(sData.holdings).forEach(([code, h]) => {
           const st = stocks.find(x => String(x.code) === String(code));
-          if (st && Number(h.qty) > 0) stockVal = round3(stockVal + round3(st.price) * Number(h.qty));
+          if (st && Number(h.qty) > 0) {
+            stockVal = round3(stockVal + round3(st.price) * Number(h.qty));
+          }
         });
       }
 
-      document.getElementById('walletRoomTitle').textContent = `${roomCustomTitle} ${currencyUnit} 계좌`;
+      let depositVal = 0;
+      if (sData.deposits) {
+        const depArr = Array.isArray(sData.deposits) ? sData.deposits : Object.values(sData.deposits);
+        depArr.forEach(d => {
+          if (d && Number(d.principal) > 0) depositVal = round3(depositVal + round3(d.principal));
+        });
+      }
+
+      document.getElementById('walletRoomTitle').textContent = `${roomCustomTitle} 쿠키 계좌`;
       document.getElementById('myStudentName').textContent = loggedInStudent;
-      document.getElementById('myCashDisplay').textContent = `${fmtNum(cash)}${currencyUnit}`;
-      document.getElementById('myStockDisplay').textContent = `${fmtNum(stockVal)}${currencyUnit}`;
-      document.getElementById('myTotalDisplay').textContent = `${fmtNum(cash + stockVal)}${currencyUnit}`;
+      document.getElementById('myCashDisplay').textContent = `${fmtCookie(cash)}쿠키`;
+      document.getElementById('myStockDisplay').textContent = `${fmtCookie(stockVal)}쿠키`;
+      document.getElementById('myTotalDisplay').textContent = `${fmtCookie(cash + stockVal + depositVal)}쿠키`;
+
+      // 실현손익 요약 업데이트
+      const rProfit = round3(sData.realizedProfit || 0);
+      const rCost = round3(sData.realizedCost || 0);
+      const rRate = rCost > 0 ? ((rProfit / rCost) * 100) : 0;
+      const rSign = rProfit > 0 ? '+' : '';
+      const rColor = rProfit > 0 ? 'text-rose-400' : (rProfit < 0 ? 'text-blue-400' : 'text-slate-200');
+
+      const rpEl = document.getElementById('walletRealizedProfit');
+      const rrEl = document.getElementById('walletRealizedRate');
+      if (rpEl) {
+        rpEl.textContent = `${rSign}${fmtCookie(rProfit)}쿠키`;
+        rpEl.className = `text-sm font-black ${rColor}`;
+      }
+      if (rrEl) {
+        rrEl.textContent = `${rSign}${rRate.toFixed(2)}%`;
+        rrEl.className = `text-sm font-black ${rColor}`;
+      }
 
       renderMyTxList();
+      renderMyStockTradeList();
     }
 
     function setLogFilter(mode) {
       currentFilter = mode;
       ['all', 'withdraw', 'deposit'].forEach(k => {
         const btn = document.getElementById(`filterBtn_${k}`);
-        if (btn) btn.className = (k === mode) ? "py-1.5 rounded-lg bg-indigo-600 text-white shadow" : "py-1.5 rounded-lg text-slate-400";
+        if (!btn) return;
+        btn.className = (k === mode)
+          ? "py-1.5 rounded-lg bg-indigo-600 text-white shadow"
+          : "py-1.5 rounded-lg text-slate-400";
       });
       renderMyTxList();
     }
@@ -315,13 +449,16 @@
         l.student === loggedInStudent || l.from === loggedInStudent || l.to === loggedInStudent
       );
 
-      if (currentFilter === 'withdraw') myLogs = myLogs.filter(l => l.type === 'withdraw' || l.from === loggedInStudent);
-      else if (currentFilter === 'deposit') myLogs = myLogs.filter(l => l.type === 'deposit' || l.to === loggedInStudent);
+      if (currentFilter === 'withdraw') {
+        myLogs = myLogs.filter(l => l.type === 'withdraw' || l.from === loggedInStudent);
+      } else if (currentFilter === 'deposit') {
+        myLogs = myLogs.filter(l => l.type === 'deposit' || l.to === loggedInStudent);
+      }
 
       document.getElementById('logCountBadge').textContent = `${myLogs.length}건`;
 
       if (myLogs.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-slate-500">표시할 ${currencyUnit} 내역이 없습니다.</div>`;
+        container.innerHTML = `<div class="text-center py-6 text-slate-500">표시할 쿠키 내역이 없습니다.</div>`;
         return;
       }
 
@@ -329,15 +466,92 @@
         const isPlus = (l.type === 'deposit') || (l.to === loggedInStudent);
         const dt = new Date(l.time);
         const timeStr = `${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
-        const remainTxt = l.balanceAfter !== undefined ? ` · 잔액 ${fmtNum(l.balanceAfter)}${currencyUnit}` : '';
+        const remainTxt = l.balanceAfter !== undefined ? ` · 잔액 ${fmtCookie(l.balanceAfter)}쿠키` : '';
         return `
           <div class="py-2.5 flex items-center justify-between">
             <div>
-              <div class="font-bold text-slate-200">${l.memo || `${currencyUnit} 거래`}</div>
+              <div class="font-bold text-slate-200">${l.memo || '쿠키 거래'}</div>
               <div class="text-[10px] text-slate-400 mt-0.5">${timeStr}${remainTxt}</div>
             </div>
             <div class="font-mono font-black text-sm ${isPlus ? 'text-emerald-400' : 'text-rose-400'}">
-              ${isPlus ? '+' : '-'}${fmtNum(l.amount)}${currencyUnit}
+              ${isPlus ? '+' : '-'}${fmtCookie(l.amount)}쿠키
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setWalletTradeFilter(mode) {
+      currentTradeFilter = mode;
+      ['all', 'buy', 'sell'].forEach(k => {
+        const btn = document.getElementById(`wTradeFilter_${k}`);
+        if (!btn) return;
+        if (k === mode) {
+          btn.className = k === 'buy'
+            ? "py-1.5 rounded-lg bg-rose-600 text-white shadow"
+            : (k === 'sell'
+              ? "py-1.5 rounded-lg bg-blue-600 text-white shadow"
+              : "py-1.5 rounded-lg bg-indigo-600 text-white shadow");
+        } else {
+          btn.className = "py-1.5 rounded-lg text-slate-400";
+        }
+      });
+      renderMyStockTradeList();
+    }
+
+    function renderMyStockTradeList() {
+      const container = document.getElementById('myStockTradeList');
+      const countBadge = document.getElementById('walletTradeCountBadge');
+      if (!container) return;
+
+      const sData = students[loggedInStudent] || {};
+      let trades = normalizeTradeLogs(sData.tradeLogs);
+
+      if (currentTradeFilter === 'buy') trades = trades.filter(t => t.type === 'buy');
+      else if (currentTradeFilter === 'sell') trades = trades.filter(t => t.type === 'sell');
+
+      if (countBadge) countBadge.textContent = `${trades.length}건`;
+
+      if (trades.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-slate-500">아직 주식 매수·매도 거래 이력이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = trades.slice(0, 40).map(t => {
+        const isBuy = t.type === 'buy';
+        const dt = new Date(t.time);
+        const timeStr = `${t.day}일차 · ${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+
+        const badge = isBuy
+          ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-black">매수</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[10px] font-black">매도</span>`;
+
+        const priceLine = isBuy
+          ? `체결가 ${fmtCookie(t.price)}쿠키 × ${t.qty.toLocaleString()}주`
+          : `매수가 ${fmtCookie(t.avgBuyPrice ?? 0)} ➔ 매도가 ${fmtCookie(t.price)} (${t.qty.toLocaleString()}주)`;
+
+        let rightBottomHtml = `<div class="text-[10px] text-slate-400 font-sans">보유 편입</div>`;
+        if (!isBuy && t.profit !== null && t.profit !== undefined) {
+          const p = round3(t.profit);
+          const r = Number(t.profitRate || 0);
+          const sign = p > 0 ? '+' : '';
+          const colorCls = p > 0 ? 'text-rose-400' : (p < 0 ? 'text-blue-400' : 'text-slate-300');
+          rightBottomHtml = `<div class="text-[11px] font-black ${colorCls}">${sign}${fmtCookie(p)}쿠키 (${sign}${r.toFixed(2)}%)</div>`;
+        }
+
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                ${badge}
+                <span class="font-black text-slate-100 truncate">${t.stockName}</span>
+              </div>
+              <div class="text-[11px] font-mono text-slate-300 mt-1">${priceLine}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${timeStr}</div>
+            </div>
+            <div class="text-right font-mono shrink-0">
+              <div class="font-black text-sm ${isBuy ? 'text-slate-200' : 'text-amber-300'}">${fmtCookie(t.totalAmount)}쿠키</div>
+              ${rightBottomHtml}
             </div>
           </div>
         `;
@@ -347,19 +561,27 @@
     function toggleMyQrModal() {
       const modal = document.getElementById('myQrModal');
       if (modal.classList.contains('hidden')) {
-        document.getElementById('modalQrRoomTitle').textContent = `[${roomCustomTitle}] ${currencyUnit}페이 QR`;
+        document.getElementById('modalQrRoomTitle').textContent = `[${roomCustomTitle}] 쿠키페이 QR`;
         document.getElementById('modalQrStudentName').textContent = `${loggedInStudent} 학생`;
         const box = document.getElementById('singleQrBox');
         box.innerHTML = "";
-        new QRCode(box, { text: `1:${loggedInStudent}`, width: 190, height: 190, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.L });
-        modal.classList.remove('hidden'); modal.classList.add('flex');
+        new QRCode(box, {
+          text: `1:${loggedInStudent}`,
+          width: 190,
+          height: 190,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.L
+        });
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
       } else {
-        modal.classList.add('hidden'); modal.classList.remove('flex');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       }
     }
 
     window.addEventListener('load', () => {
-      syncCurrencyUI();
       connectFirebase();
     });
   </script>
