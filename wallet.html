@@ -2,6 +2,463 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학급 모의투자 거래소 - KOSDAQ 클래스 (쿠키 에디션)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap');
+    * { font-family: 'Pretendard', sans-serif; user-select: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    .price-up { color: #f43f5e; }
+    .price-down { color: #3b82f6; }
+    .glass-panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen overflow-hidden flex flex-col">
+
+  <!-- 실시간 주문 체결 토스트 알림 배너 -->
+  <div id="orderToastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-5 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-black transition-all duration-200 pointer-events-none">
+    <i id="orderToastIcon" class="fa-solid fa-circle-check text-base"></i>
+    <span id="orderToastText">주문이 체결되었습니다!</span>
+  </div>
+
+  <!-- 학생 입장(로그인) 오버레이 모달 -->
+  <div id="studentLoginOverlay" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-lg p-6 rounded-3xl border border-slate-700 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-cookie-bite text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <span id="loginRoomTitleDisplay">연수학급 거래소</span>
+            </h2>
+            <p class="text-[11px] text-slate-400">본인 이름을 클릭해 계좌에 로그인하세요! (초기 비밀번호: 1234)</p>
+          </div>
+        </div>
+        <span id="loginCloudBadge" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 font-bold text-[10px]">연결 확인 중...</span>
+      </div>
+
+      <div id="loginStudentGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-64 overflow-y-auto p-1"></div>
+
+      <div id="studentPinPromptBox" class="hidden flex-col items-center justify-center bg-slate-900/90 border border-indigo-500/40 rounded-2xl p-5 space-y-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-user-lock"></i>
+        </div>
+        <div class="text-center">
+          <div class="text-sm font-black text-white"><span id="pinTargetStudentName" class="text-amber-300">-</span> 학생 계좌 로그인</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">선생님께 안내받은 본인 비밀번호를 입력하세요.</p>
+        </div>
+        <input type="password" id="studentPinInput" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') confirmStudentPinLogin()"
+          class="w-48 bg-slate-950 border-2 border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-center font-mono text-base text-white outline-none select-text tracking-widest">
+        <div class="flex items-center gap-2 w-48">
+          <button type="button" onclick="cancelStudentPinPrompt()" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs cursor-pointer">뒤로</button>
+          <button type="button" onclick="confirmStudentPinLogin()" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl text-xs cursor-pointer shadow">입장하기</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-slate-800 text-xs">
+        <button type="button" onclick="openTeacherAuthModal()" class="text-amber-400 hover:underline font-bold flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-user-shield"></i> 선생님(교사 모드)으로 접속하기
+        </button>
+        <a href="pay.html" class="text-emerald-400 hover:underline font-bold flex items-center gap-1">
+          <i class="fa-solid fa-qrcode"></i> ClassPay 지갑/포스기 열기
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교사 모드 비밀번호 모달 -->
+  <div id="teacherAuthModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-md p-5 rounded-2xl shadow-2xl space-y-4 text-xs">
+      <div class="flex items-center gap-2.5 border-b border-slate-800 pb-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center text-base">
+          <i class="fa-solid fa-chalkboard-user"></i>
+        </div>
+        <div>
+          <h3 class="font-black text-sm text-white"><span id="authModalRoomName" class="text-amber-300">연수학급</span> 교사 관리자 모드 접속</h3>
+          <p class="text-[11px] text-slate-400">교사 전용 비밀번호를 입력하세요. (기본값: 10101)</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="font-bold text-slate-300 block mb-1">🔑 교사 비밀번호 입력</label>
+          <input type="password" id="teacherPwInput" placeholder="관리자 비밀번호 입력" onkeydown="if(event.key==='Enter') confirmTeacherLogin()"
+            class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-white font-mono outline-none select-text">
+        </div>
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+          <label class="font-bold text-emerald-400 flex items-center justify-between">
+            <span>☁️ Firebase Realtime Database URL</span>
+            <span class="text-[10px] text-emerald-400">코드 상단 변수 연동</span>
+          </label>
+          <input type="text" id="firebaseUrlInput" value=""
+            class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-slate-200 font-mono text-[11px] outline-none select-text">
+        </div>
+      </div>
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="closeTeacherAuthModal()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl cursor-pointer">취소</button>
+        <button type="button" onclick="confirmTeacherLogin()" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl cursor-pointer">교사 모드 활성화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 상단 통합 네비게이션 바 -->
+  <header class="h-16 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-3 md:px-4 z-20 flex-shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center shadow-lg">
+        <i class="fa-solid fa-cookie-bite text-white text-base"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-black text-sm md:text-base leading-none bg-gradient-to-r from-amber-300 via-rose-400 to-indigo-400 bg-clip-text text-transparent">KOSDAQ 클래스</h1>
+          <span id="headerRoomBadge" class="bg-indigo-950 border border-indigo-500/50 text-indigo-300 font-black text-[11px] px-2 py-0.5 rounded-lg">연수학급 서버</span>
+          <span id="cloudStatusBadge" class="hidden sm:flex text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-bold items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="cloudStatusDot"></span>
+            <span id="cloudStatusText">연결 중...</span>
+          </span>
+        </div>
+        <span id="headerClassCustomTitle" class="text-[10px] text-slate-400">실시간 쿠키 학급 모의투자</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 md:gap-3">
+      <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+        <button type="button" id="viewMarketBtn" onclick="switchMainView('market')" class="px-2.5 py-1 rounded-lg font-black transition-all bg-indigo-600 text-white shadow cursor-pointer">
+          <i class="fa-solid fa-chart-line mr-1"></i>거래소
+        </button>
+        <button type="button" id="viewDepositBtn" onclick="switchMainView('deposit')" class="px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
+          <i class="fa-solid fa-piggy-bank mr-1 text-sky-400"></i>정기예금
+        </button>
+        <button type="button" id="viewRankingBtn" onclick="switchMainView('ranking')" class="px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-white transition-all cursor-pointer">
+          <i class="fa-solid fa-trophy mr-1 text-amber-400"></i>랭킹
+        </button>
+        <button type="button" onclick="openMyPayWallet()" class="px-2.5 py-1 rounded-lg font-black text-emerald-300 hover:bg-emerald-950/60 transition-all cursor-pointer" title="내 쿠키 QR 지갑 및 장부 확인">
+          <i class="fa-solid fa-qrcode mr-1 text-emerald-400"></i>페이 지갑
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs">
+        <i class="fa-solid fa-user-check text-emerald-400"></i>
+        <select id="studentSelect" onchange="onStudentChange(this.value)" class="bg-transparent font-black text-slate-100 outline-none cursor-pointer max-w-[100px] sm:max-w-[130px] truncate"></select>
+        <button type="button" onclick="openStudentLoginOverlay()" class="text-[10px] text-indigo-400 hover:underline ml-1 font-bold cursor-pointer">계좌변경</button>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs font-mono">
+        <span id="turnModeBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-sans font-bold">교사 마감</span>
+        <span id="turnDisplay" class="font-extrabold text-amber-300">1일차</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 md:gap-2">
+      <button type="button" onclick="openTutorialModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold border border-amber-500/40 flex items-center gap-1 cursor-pointer">
+        <i class="fa-solid fa-book-open"></i><span class="hidden sm:inline">설명서</span>
+      </button>
+
+      <button type="button" id="teacherModeBtn" onclick="onTeacherBtnClick()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 flex items-center gap-1 cursor-pointer">
+        <i class="fa-solid fa-lock" id="teacherLockIcon"></i><span class="hidden md:inline" id="teacherBtnLabel">교사 모드</span>
+      </button>
+
+      <div id="teacherActionGroup" class="hidden items-center gap-1.5">
+        <button type="button" onclick="copyRoomShareLink()" class="px-2.5 py-1.5 rounded-xl bg-emerald-950 hover:bg-emerald-900 text-emerald-300 text-xs font-bold border border-emerald-700 flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-link"></i><span class="hidden xl:inline">학급 링크복사</span>
+        </button>
+        <button type="button" id="undoTurnBtn" onclick="undoLastTurn()" disabled class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-500 text-xs font-bold border border-slate-700/60 flex items-center gap-1 transition-all cursor-not-allowed">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button type="button" onclick="exportBackupFile()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-download text-emerald-400"></i>
+        </button>
+        <button type="button" onclick="document.getElementById('backupFileInput').click()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-upload text-blue-400"></i>
+        </button>
+        <input type="file" id="backupFileInput" accept=".json" class="hidden" onchange="importBackupFile(event)">
+        <button type="button" onclick="openClassSetupModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-sliders text-amber-400"></i><span class="hidden lg:inline">설정/비번</span>
+        </button>
+        <button type="button" id="manualNextTurnBtn" onclick="nextMarketTurn()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-600 hover:from-rose-400 hover:to-indigo-500 text-white text-xs font-black flex items-center gap-1.5 shadow-lg active:scale-95 transition-all cursor-pointer">
+          <i class="fa-solid fa-forward-step"></i><span>하루 마감</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 교사용 거시경제 상황 컨트롤 바 -->
+  <div id="teacherMacroBar" class="hidden bg-slate-900/95 border-b border-amber-500/30 px-4 py-2 flex-wrap items-center justify-between gap-2.5 z-10 flex-shrink-0">
+    <div class="flex items-center gap-2">
+      <span id="macroRoomBadge" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">연수학급 교사 컨트롤</span>
+      <span class="text-xs font-bold text-slate-200">다음 날 거시경제 국면:</span>
+      <span id="economyStateDescription" class="text-xs font-extrabold text-amber-300">3단계: 보통 (랜덤 시장)</span>
+    </div>
+    <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+      <button type="button" id="econBtn1" onclick="setEconomyPhase(1)" class="econ-btn px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200 cursor-pointer">1. 공황📉</button>
+      <button type="button" id="econBtn2" onclick="setEconomyPhase(2)" class="econ-btn px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200 cursor-pointer">2. 침체🌧️</button>
+      <button type="button" id="econBtn3" onclick="setEconomyPhase(3)" class="econ-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all bg-indigo-600 text-white shadow cursor-pointer">3. 보통⚖️</button>
+      <button type="button" id="econBtn4" onclick="setEconomyPhase(4)" class="econ-btn px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200 cursor-pointer">4. 호황🌤️</button>
+      <button type="button" id="econBtn5" onclick="setEconomyPhase(5)" class="econ-btn px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200 cursor-pointer">5. 대호황🚀</button>
+    </div>
+  </div>
+
+  <!-- 메인 본문 -->
+  <div class="flex-1 overflow-hidden relative">
+    <!-- 1. 주식 거래소 뷰 -->
+    <div id="marketView" class="w-full h-full flex flex-col md:flex-row">
+      <!-- [좌측] 20개 종목 리스트 -->
+      <aside class="w-full md:w-80 lg:w-96 h-2/5 md:h-full flex flex-col bg-slate-900 border-r border-slate-800 flex-shrink-0">
+        <div class="p-2.5 border-b border-slate-800 flex items-center gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-500 text-xs"></i>
+            <input type="text" id="stockSearchInput" placeholder="종목명 검색..." oninput="renderStockList()"
+              class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-8 pr-2 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 select-text">
+          </div>
+          <select id="sortSelect" onchange="renderStockList()" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-300">
+            <option value="code">기본순</option>
+            <option value="rateDesc">등락률 높은순</option>
+            <option value="rateAsc">등락률 낮은순</option>
+            <option value="priceDesc">주가 높은순</option>
+          </select>
+        </div>
+        <div id="stockListContainer" class="flex-1 overflow-y-auto divide-y divide-slate-800/60"></div>
+      </aside>
+
+      <!-- [중앙] 차트 & 실현손익 성적표 & 포트폴리오 & 매매내역 -->
+      <section class="flex-1 h-full flex flex-col bg-slate-950 overflow-y-auto">
+        <div class="p-3 bg-indigo-950/30 border-b border-indigo-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-black text-[11px]" id="hudRoomBadge">연수학급</span>
+            <span class="font-extrabold text-indigo-300 text-sm" id="hudStudentName">-</span>
+            <span class="text-slate-500">님의 계좌</span>
+          </div>
+          <div class="flex items-center gap-3 font-mono flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400">예수금:</span>
+              <span id="studentCashDisplay" class="font-bold text-emerald-400">0.000쿠키</span>
+              <button type="button" onclick="openMyPayWallet()" class="px-1.5 py-0.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded border border-emerald-500/40 text-[10px] font-bold cursor-pointer">
+                <i class="fa-solid fa-wallet mr-0.5"></i>지갑
+              </button>
+              <button type="button" id="teacherCashAdjustBtn" onclick="promptCashAdjustment()" class="hidden items-center gap-1 px-1.5 py-0.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded border border-amber-500/40 text-[10px] font-bold cursor-pointer">
+                <i class="fa-solid fa-coins"></i>입출금
+              </button>
+            </div>
+            <div><span class="text-slate-400">정기예금: </span><span id="studentDepositDisplay" class="font-bold text-sky-400">0.000쿠키</span></div>
+            <div><span class="text-slate-400">총자산: </span><span id="studentTotalAssetDisplay" class="font-black text-slate-200">0.000쿠키</span></div>
+            <div><span class="text-slate-400">총수익률: </span><span id="studentProfitRateDisplay" class="font-bold text-slate-400">0.00%</span></div>
+            <div class="h-3.5 w-px bg-slate-800 hidden xl:block"></div>
+            <div><span class="text-slate-400">실현손익: </span><span id="studentRealizedProfitDisplay" class="font-black text-slate-200">0.000쿠키</span></div>
+            <div><span class="text-slate-400">실현수익률: </span><span id="studentRealizedRateDisplay" class="font-black text-slate-400">0.00%</span></div>
+            <button type="button" id="teacherRealizedAdjustBtn" onclick="promptRealizedAdjustment()" class="hidden items-center gap-1 px-1.5 py-0.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 rounded border border-rose-500/40 text-[10px] font-bold cursor-pointer">
+              <i class="fa-solid fa-sliders"></i>실현보정
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4 bg-slate-900/30">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="detailStockName" class="text-lg font-black text-slate-100">-</h2>
+              <span id="detailStockCode" class="text-xs font-mono text-slate-500 font-semibold">000000</span>
+              <span id="limitBadge" class="hidden text-[10px] font-black px-1.5 py-0.5 rounded">상한가</span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="detailPrice" class="text-2xl font-black font-mono">0.000쿠키</span>
+              <span id="detailDiff" class="text-xs font-bold font-mono">0.000 (0.00%)</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-mono bg-slate-900 px-3 py-2 rounded-xl border border-slate-800">
+            <div><span class="text-[10px] text-slate-400 font-sans block">하한가 (-30%)</span><span id="detailLowerLimit" class="font-bold text-blue-400">0.000쿠키</span></div>
+            <div class="h-6 w-px bg-slate-800"></div>
+            <div><span class="text-[10px] text-slate-400 font-sans block">기준가</span><span id="detailBasePrice" class="font-bold text-slate-300">0.000쿠키</span></div>
+            <div class="h-6 w-px bg-slate-800"></div>
+            <div><span class="text-[10px] text-slate-400 font-sans block">상한가 (+30%)</span><span id="detailUpperLimit" class="font-bold text-rose-400">0.000쿠키</span></div>
+          </div>
+        </div>
+
+        <div class="p-4 flex-shrink-0 flex flex-col h-[250px] md:h-[280px] relative z-0 overflow-hidden">
+          <div class="w-full h-full relative bg-slate-900/40 rounded-xl border border-slate-800/80 p-2 overflow-hidden">
+            <canvas id="stockHistoryChart"></canvas>
+          </div>
+        </div>
+
+        <div class="px-4 pt-1 pb-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+            <span class="text-[10px] text-slate-400 font-sans block">누적 매도 투자원금</span>
+            <span id="summaryInvestedCost" class="font-bold text-slate-200 text-sm">0.000쿠키</span>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+            <span class="text-[10px] text-slate-400 font-sans block">누적 실현손익 (확정수익)</span>
+            <span id="summaryRealizedProfit" class="font-black text-slate-200 text-sm">0.000쿠키</span>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+            <span class="text-[10px] text-slate-400 font-sans block">실현수익률 (투자대비)</span>
+            <span id="summaryRealizedRate" class="font-black text-slate-200 text-sm">0.00%</span>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+            <span class="text-[10px] text-slate-400 font-sans block">보유주식 평가손익 (미실현)</span>
+            <span id="summaryUnrealizedProfit" class="font-bold text-slate-400 text-sm">0.000쿠키 (0.00%)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 border-t border-slate-800 bg-slate-950 relative z-10 flex-shrink-0">
+          <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+            <h3 class="text-xs font-bold text-slate-300 mb-2 flex items-center justify-between">
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-wallet text-emerald-400"></i>내 보유 포트폴리오 (매도 시 실현손익 확정)</span>
+              <span class="text-[10px] text-slate-500" id="portfolioCountBadge">0종목</span>
+            </h3>
+            <div class="overflow-x-auto max-h-48 overflow-y-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="sticky top-0 bg-slate-950 z-10">
+                  <tr class="text-slate-500 border-b border-slate-800/80 pb-1 font-medium text-[11px]">
+                    <th class="py-1.5">종목명</th>
+                    <th class="py-1.5">수량</th>
+                    <th class="py-1.5">매수평균가</th>
+                    <th class="py-1.5">평가손익</th>
+                    <th class="py-1.5 text-right">평가수익률</th>
+                  </tr>
+                </thead>
+                <tbody id="studentPortfolioTableBody" class="divide-y divide-slate-800/40 font-mono text-[11px]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+            <h3 class="text-xs font-bold text-slate-300 mb-2 flex items-center justify-between">
+              <span class="flex items-center gap-1.5">
+                <i class="fa-solid fa-users-viewfinder text-indigo-400"></i>
+                <span id="stockHoldersTitle">현재 종목 주주 명부</span>
+              </span>
+              <span class="text-[10px] text-amber-400 font-mono" id="stockHoldersTotalQty">총 0주 발행</span>
+            </h3>
+            <div class="overflow-x-auto max-h-48 overflow-y-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="sticky top-0 bg-slate-950 z-10">
+                  <tr class="text-slate-500 border-b border-slate-800/80 pb-1 font-medium text-[11px]">
+                    <th class="py-1.5">학생 이름</th>
+                    <th class="py-1.5 text-right">보유 주수</th>
+                    <th class="py-1.5 text-right">평가 금액</th>
+                    <th class="py-1.5 text-right">지분율</th>
+                  </tr>
+                </thead>
+                <tbody id="stockHoldersTableBody" class="divide-y divide-slate-800/40 font-mono text-[11px]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 내 주식 매매 · 실현손익 내역 -->
+        <div class="px-4 pb-4 bg-slate-950 relative z-10 flex-shrink-0">
+          <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+                <span>내 주식 매매 · 실현손익 내역</span>
+                <span id="tradeLogCountBadge" class="text-[10px] text-slate-500 font-mono">0건</span>
+              </h3>
+              <div class="flex items-center gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[10px] font-bold">
+                <button type="button" id="tradeFilter_all" onclick="setTradeLogFilter('all')" class="px-2 py-1 rounded bg-indigo-600 text-white cursor-pointer">전체</button>
+                <button type="button" id="tradeFilter_sell" onclick="setTradeLogFilter('sell')" class="px-2 py-1 rounded text-slate-400 hover:text-white cursor-pointer">매도(손익)</button>
+                <button type="button" id="tradeFilter_buy" onclick="setTradeLogFilter('buy')" class="px-2 py-1 rounded text-slate-400 hover:text-white cursor-pointer">매수</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-56 overflow-y-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="sticky top-0 bg-slate-950 z-10">
+                  <tr class="text-slate-500 border-b border-slate-800/80 font-medium text-[11px]">
+                    <th class="py-1.5">일차</th>
+                    <th class="py-1.5">구분</th>
+                    <th class="py-1.5">종목명</th>
+                    <th class="py-1.5 text-right">수량</th>
+                    <th class="py-1.5 text-right">매수단가</th>
+                    <th class="py-1.5 text-right">매도단가</th>
+                    <th class="py-1.5 text-right">실현손익 (수익률)</th>
+                  </tr>
+                </thead>
+                <tbody id="studentTradeLogTableBody" class="divide-y divide-slate-800/40 font-mono text-[11px]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- [우측] 주문 패널 -->
+      <aside class="w-full md:w-72 lg:w-80 h-auto md:h-full bg-slate-900 border-t md:border-t-0 md:border-l border-slate-800 flex flex-col p-4 flex-shrink-0">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 mb-3 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
+            <span><i class="fa-solid fa-wand-magic-sparkles text-amber-400 mr-1"></i>스마트 일괄 주문</span>
+            <span class="text-[9px] text-slate-500">내 계좌 즉시 체결</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <button type="button" onclick="sellAllHoldings()" class="py-2 px-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-black flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all cursor-pointer">
+              <span class="flex items-center gap-1 text-[11px]"><i class="fa-solid fa-money-bill-transfer"></i>전량 매도</span>
+              <span class="text-[9px] font-normal text-rose-400">실현손익 즉시 확정</span>
+            </button>
+            <button type="button" onclick="aiRandomBuy()" class="py-2 px-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-black flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all cursor-pointer">
+              <span class="flex items-center gap-1 text-[11px]"><i class="fa-solid fa-robot text-amber-400"></i>AI 매수</span>
+              <span class="text-[9px] font-normal text-indigo-400">남은 쿠키 풀 분산</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-3">
+          <button type="button" id="orderTypeBuyBtn" onclick="setOrderType('buy')" class="flex-1 py-1.5 text-xs font-black rounded-lg transition-all bg-rose-600 text-white shadow cursor-pointer">매수</button>
+          <button type="button" id="orderTypeSellBtn" onclick="setOrderType('sell')" class="flex-1 py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 rounded-lg transition-all cursor-pointer">매도</button>
+        </div>
+
+        <div class="space-y-3.5 flex-1">
+          <div>
+            <label class="text-[11px] font-bold text-slate-400">주문 단가</label>
+            <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 mt-1">
+              <span class="text-xs text-slate-400">현재가</span>
+              <span id="orderUnitPriceDisplay" class="font-black text-sm font-mono text-slate-100">0.000쿠키</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-400">
+              <span>주문 수량</span>
+              <span id="maxAffordableDisplay" class="text-indigo-400">가능: 0주</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <button type="button" onclick="adjustOrderQty(-10)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">-10</button>
+              <button type="button" onclick="adjustOrderQty(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">-1</button>
+              <input type="number" id="orderQtyInput" value="1" min="1" oninput="updateOrderCalculation()"
+                class="flex-1 bg-slate-950 border border-slate-800 rounded-lg py-1.5 text-center font-mono font-bold text-sm text-slate-100 focus:outline-none focus:border-indigo-500 select-text">
+              <button type="button" onclick="adjustOrderQty(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">+1</button>
+              <button type="button" onclick="adjustOrderQty(10)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer">+10</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1 mt-1.5 text-[10px] font-mono">
+              <button type="button" onclick="setQtyPercentage(0.1)" class="py-1 bg-slate-800/80 hover:bg-slate-700 rounded text-slate-400 cursor-pointer">10%</button>
+              <button type="button" onclick="setQtyPercentage(0.25)" class="py-1 bg-slate-800/80 hover:bg-slate-700 rounded text-slate-400 cursor-pointer">25%</button>
+              <button type="button" onclick="setQtyPercentage(0.5)" class="py-1 bg-slate-800/80 hover:bg-slate-700 rounded text-slate-400 cursor-pointer">50%</button>
+              <button type="button" onclick="setQtyPercentage(1.0)" class="py-1 bg-slate-800/80 hover:bg-slate-700 rounded font-bold text-amber-300 cursor-pointer">최대</button>
+            </div>
+          </div>
+
+          <div class="p-3 bg-slate-950/80 rounded-xl border border-slate-800/80 space-y-1.5 font-mono text-xs">
+            <div class="flex items-center justify-between text-slate-400">
+              <span>주문 총액:</span>
+              <span id="orderTotalPriceDisplay" class="font-bold text-slate-200">0.000쿠키</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-500 text-[11px]">
+              <span>매도 시 실현손익:</span>
+              <span id="expectedRealizedDisplay" class="text-emerald-400">즉시 반영</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="submitOrderBtn" onclick="executeOrder()" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black text-sm shadow-lg transition-all flex items-center justify-center gap-1.5 mt-3 cursor-pointer">
+          <span>매수 주문 전송</span>
+        </button>
+      </aside>
+    </div><!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
