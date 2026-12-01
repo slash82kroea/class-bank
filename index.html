@@ -227,7 +227,7 @@
         <div id="stockListContainer" class="flex-1 overflow-y-auto divide-y divide-slate-800/60"></div>
       </aside>
 
-      <!-- [중앙] 차트 & 실현손익 성적표 & 포트폴리오 -->
+      <!-- [중앙] 차트 & 실현손익 성적표 & 포트폴리오 & 매매 이력 -->
       <section class="flex-1 h-full flex flex-col bg-slate-950 overflow-y-auto">
         <div class="p-3 bg-indigo-950/30 border-b border-indigo-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2">
@@ -279,7 +279,7 @@
           </div>
         </div>
 
-        <div class="p-4 flex-shrink-0 flex flex-col h-[250px] md:h-[280px] relative z-0 overflow-hidden">
+        <div class="p-4 flex-shrink-0 flex flex-col h-[230px] md:h-[260px] relative z-0 overflow-hidden">
           <div class="w-full h-full relative bg-slate-900/40 rounded-xl border border-slate-800/80 p-2 overflow-hidden">
             <canvas id="stockHistoryChart"></canvas>
           </div>
@@ -305,6 +305,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 border-t border-slate-800 bg-slate-950 relative z-10 flex-shrink-0">
+          <!-- 내 보유 포트폴리오 -->
           <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
             <h3 class="text-xs font-bold text-slate-300 mb-2 flex items-center justify-between">
               <span class="flex items-center gap-1.5"><i class="fa-solid fa-wallet text-emerald-400"></i>내 보유 포트폴리오 (매도 시 실현손익 확정)</span>
@@ -326,6 +327,7 @@
             </div>
           </div>
 
+          <!-- 현재 종목 주주 명부 -->
           <div class="bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
             <h3 class="text-xs font-bold text-slate-300 mb-2 flex items-center justify-between">
               <span class="flex items-center gap-1.5">
@@ -345,6 +347,38 @@
                   </tr>
                 </thead>
                 <tbody id="stockHoldersTableBody" class="divide-y divide-slate-800/40 font-mono text-[11px]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ★ 신규 추가: 내 매수·매도 체결 이력 패널 ★ -->
+          <div class="lg:col-span-2 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+                <span>내 매수 · 매도 거래 이력</span>
+                <span class="text-[10px] text-slate-500 font-normal" id="tradeHistoryCountBadge">(0건)</span>
+              </h3>
+              <div class="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[10px] font-bold">
+                <button type="button" id="tradeFilter_all" onclick="setTradeLogFilter('all')" class="px-2 py-1 rounded-md bg-indigo-600 text-white cursor-pointer">전체</button>
+                <button type="button" id="tradeFilter_buy" onclick="setTradeLogFilter('buy')" class="px-2 py-1 rounded-md text-slate-400 hover:text-rose-300 cursor-pointer">매수만</button>
+                <button type="button" id="tradeFilter_sell" onclick="setTradeLogFilter('sell')" class="px-2 py-1 rounded-md text-slate-400 hover:text-blue-300 cursor-pointer">매도만</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-56 overflow-y-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="sticky top-0 bg-slate-950 z-10">
+                  <tr class="text-slate-500 border-b border-slate-800/80 font-medium text-[11px]">
+                    <th class="py-1.5 px-1">시점</th>
+                    <th class="py-1.5 px-1">구분</th>
+                    <th class="py-1.5 px-1">종목명</th>
+                    <th class="py-1.5 px-1 text-right">수량</th>
+                    <th class="py-1.5 px-1 text-right">매수가 ➔ 체결가</th>
+                    <th class="py-1.5 px-1 text-right">총 거래액</th>
+                    <th class="py-1.5 px-1 text-right">실현손익 (수익률)</th>
+                  </tr>
+                </thead>
+                <tbody id="studentTradeHistoryTableBody" class="divide-y divide-slate-800/40 font-mono text-[11px]"></tbody>
               </table>
             </div>
           </div>
@@ -940,6 +974,7 @@
     let pendingPinStudentName = "";
     let selectedStockCode = null;
     let currentOrderType = 'buy';
+    let tradeLogFilter = 'all';
     let chartInstance = null;
     let economyPhase = 3;
     let prevTurnStudentAssets = {};
@@ -1041,6 +1076,41 @@
       }));
     }
 
+    function normalizeTradeLogs(rawLogs) {
+      if (!rawLogs) return [];
+      const arr = Array.isArray(rawLogs) ? rawLogs : Object.values(rawLogs);
+      return arr.filter(l => l && l.stockName).map(l => ({
+        id: l.id || String(l.time || Date.now()),
+        type: l.type === 'sell' ? 'sell' : 'buy',
+        code: String(l.code || ''),
+        stockName: String(l.stockName || ''),
+        qty: Number(l.qty) || 0,
+        price: round3(l.price),
+        totalAmount: round3(l.totalAmount),
+        avgBuyPrice: l.avgBuyPrice !== undefined ? round3(l.avgBuyPrice) : null,
+        profit: l.profit !== undefined ? round3(l.profit) : null,
+        profitRate: l.profitRate !== undefined ? Number(l.profitRate) : null,
+        day: Number(l.day) || 1,
+        time: Number(l.time) || Date.now()
+      })).sort((a, b) => b.time - a.time);
+    }
+
+    function appendTradeLog(studentName, entry) {
+      if (!students[studentName]) return;
+      if (!Array.isArray(students[studentName].tradeLogs)) {
+        students[studentName].tradeLogs = [];
+      }
+      students[studentName].tradeLogs.unshift({
+        id: `tr_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+        day: marketDay,
+        time: Date.now(),
+        ...entry
+      });
+      if (students[studentName].tradeLogs.length > 100) {
+        students[studentName].tradeLogs = students[studentName].tradeLogs.slice(0, 100);
+      }
+    }
+
     function connectFirebaseCloud(dbUrl) {
       if (!dbUrl || !dbUrl.startsWith("https://")) {
         updateCloudBadgeUI(false);
@@ -1121,7 +1191,8 @@
               realizedCost: round3(sObj.realizedCost) || 0,
               pin: sObj.pin ? String(sObj.pin) : "1234",
               holdings: cleanHoldings,
-              deposits: normalizeDeposits(sObj.deposits)
+              deposits: normalizeDeposits(sObj.deposits),
+              tradeLogs: normalizeTradeLogs(sObj.tradeLogs)
             };
           });
           students = restoredStudents;
@@ -1213,7 +1284,8 @@
           realizedCost: round3(st.realizedCost),
           pin: String(st.pin || "1234"),
           holdings: st.holdings || {},
-          deposits: st.deposits || []
+          deposits: st.deposits || [],
+          tradeLogs: st.tradeLogs || []
         }).catch(err => {
           console.error("학생 데이터 클라우드 반영 실패:", err);
           showOrderToast("⚠️ 서버 저장 실패! Firebase 규칙(.write: true)을 확인해주세요.", "error");
@@ -1481,7 +1553,7 @@
     function selectMyStudentAccount(name) {
       currentStudentName = name;
       if (!students[currentStudentName]) {
-        students[currentStudentName] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: "1234", holdings: {}, deposits: [] };
+        students[currentStudentName] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: "1234", holdings: {}, deposits: [], tradeLogs: [] };
       }
       localStorage.setItem(getMyNameKeyForRoom(currentRoomId), name);
       document.getElementById('studentLoginOverlay').classList.add('hidden');
@@ -1595,6 +1667,7 @@
         if (st.realizedCost === undefined) st.realizedCost = 0;
         if (!st.holdings) st.holdings = {};
         st.deposits = normalizeDeposits(st.deposits);
+        st.tradeLogs = normalizeTradeLogs(st.tradeLogs);
       });
       if (!selectedStockCode || !stocks.some(x => x.code === selectedStockCode)) {
         selectedStockCode = stocks[0].code;
@@ -1655,7 +1728,7 @@
     function setupDefaultStudents() {
       students = {};
       DEFAULT_STUDENTS.forEach(name => {
-        students[name] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: "1234", holdings: {}, deposits: [] };
+        students[name] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: "1234", holdings: {}, deposits: [], tradeLogs: [] };
       });
       currentStudentName = DEFAULT_STUDENTS[0];
     }
@@ -2085,12 +2158,13 @@
         currentStudentName = Object.keys(students)[0] || DEFAULT_STUDENTS[0];
       }
       if (!students[currentStudentName]) {
-        students[currentStudentName] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: "1234", holdings: {}, deposits: [] };
+        students[currentStudentName] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: "1234", holdings: {}, deposits: [], tradeLogs: [] };
       }
       if (students[currentStudentName].realizedProfit === undefined) students[currentStudentName].realizedProfit = 0;
       if (students[currentStudentName].realizedCost === undefined) students[currentStudentName].realizedCost = 0;
       if (!students[currentStudentName].holdings) students[currentStudentName].holdings = {};
       if (!Array.isArray(students[currentStudentName].deposits)) students[currentStudentName].deposits = [];
+      if (!Array.isArray(students[currentStudentName].tradeLogs)) students[currentStudentName].tradeLogs = [];
     }
 
     function executeOrder() {
@@ -2120,6 +2194,18 @@
         sData.holdings[s.code].qty = Number(sData.holdings[s.code].qty) + qty;
         sData.holdings[s.code].totalCost = round3(Number(sData.holdings[s.code].totalCost) + totalOrderAmount);
 
+        appendTradeLog(currentStudentName, {
+          type: 'buy',
+          code: s.code,
+          stockName: s.name,
+          qty: qty,
+          price: stockPrice,
+          totalAmount: totalOrderAmount,
+          avgBuyPrice: null,
+          profit: null,
+          profitRate: null
+        });
+
         pushSingleStudentToCloud(currentStudentName);
         renderAll();
         showOrderToast(`✅ [${currentStudentName}] ${s.name} ${qty}주 매수 체결! (-${fmtCookie(totalOrderAmount)}쿠키)`, 'success');
@@ -2132,7 +2218,8 @@
         const avgPrice = Number(sData.holdings[s.code].totalCost) / currentQty;
         const costBasis = round3(avgPrice * qty);
         const tradeProfit = round3(totalOrderAmount - costBasis);
-        const tradeRate = costBasis > 0 ? ((tradeProfit / costBasis) * 100).toFixed(2) : "0.00";
+        const tradeRateNum = costBasis > 0 ? ((tradeProfit / costBasis) * 100) : 0;
+        const tradeRate = tradeRateNum.toFixed(2);
 
         sData.cash = round3(Number(sData.cash) + totalOrderAmount);
         sData.realizedCost = round3((Number(sData.realizedCost) || 0) + costBasis);
@@ -2141,6 +2228,18 @@
         sData.holdings[s.code].qty = currentQty - qty;
         sData.holdings[s.code].totalCost = Math.max(0, round3(Number(sData.holdings[s.code].totalCost) - costBasis));
         if (sData.holdings[s.code].qty <= 0) delete sData.holdings[s.code];
+
+        appendTradeLog(currentStudentName, {
+          type: 'sell',
+          code: s.code,
+          stockName: s.name,
+          qty: qty,
+          price: stockPrice,
+          totalAmount: totalOrderAmount,
+          avgBuyPrice: round3(avgPrice),
+          profit: tradeProfit,
+          profitRate: Number(tradeRate)
+        });
 
         pushSingleStudentToCloud(currentStudentName);
         renderAll();
@@ -2164,8 +2263,27 @@
         if (s) {
           const q = Number(sData.holdings[code].qty);
           const c = round3(sData.holdings[code].totalCost) || 0;
-          totalSoldAmount = round3(totalSoldAmount + round3(s.price) * q);
+          const sellPrice = round3(s.price);
+          const sellAmt = round3(sellPrice * q);
+          const avgPrice = q > 0 ? round3(c / q) : 0;
+          const itemProfit = round3(sellAmt - c);
+          const itemRate = c > 0 ? Number(((itemProfit / c) * 100).toFixed(2)) : 0;
+
+          totalSoldAmount = round3(totalSoldAmount + sellAmt);
           totalSoldCost = round3(totalSoldCost + c);
+
+          appendTradeLog(currentStudentName, {
+            type: 'sell',
+            code: s.code,
+            stockName: s.name,
+            qty: q,
+            price: sellPrice,
+            totalAmount: sellAmt,
+            avgBuyPrice: avgPrice,
+            profit: itemProfit,
+            profitRate: itemRate
+          });
+
           delete sData.holdings[code];
         }
       });
@@ -2191,6 +2309,7 @@
       }
       let loopSafety = 0;
       let totalSpent = 0;
+      const boughtMap = {};
       while (round3(sData.cash) >= minStockPrice && loopSafety < 80) {
         loopSafety++;
         const randomStock = stocks[Math.floor(Math.random() * stocks.length)];
@@ -2205,9 +2324,29 @@
             if (!sData.holdings[randomStock.code]) sData.holdings[randomStock.code] = { qty: 0, totalCost: 0 };
             sData.holdings[randomStock.code].qty = Number(sData.holdings[randomStock.code].qty) + buyQty;
             sData.holdings[randomStock.code].totalCost = round3(Number(sData.holdings[randomStock.code].totalCost) + cost);
+
+            if (!boughtMap[randomStock.code]) {
+              boughtMap[randomStock.code] = { code: randomStock.code, stockName: randomStock.name, qty: 0, price: sPrice, totalAmount: 0 };
+            }
+            boughtMap[randomStock.code].qty += buyQty;
+            boughtMap[randomStock.code].totalAmount = round3(boughtMap[randomStock.code].totalAmount + cost);
           }
         }
       }
+      Object.values(boughtMap).forEach(b => {
+        appendTradeLog(currentStudentName, {
+          type: 'buy',
+          code: b.code,
+          stockName: b.stockName,
+          qty: b.qty,
+          price: b.price,
+          totalAmount: b.totalAmount,
+          avgBuyPrice: null,
+          profit: null,
+          profitRate: null
+        });
+      });
+
       pushSingleStudentToCloud(currentStudentName);
       renderAll();
       showOrderToast(`🤖 [${currentStudentName}] AI 분산 매수 완료! (${fmtCookie(totalSpent)}쿠키 투자)`, "success");
@@ -2252,6 +2391,7 @@
       renderStudentHUD();
       renderStudentPortfolio();
       renderStockHoldersList();
+      renderStudentTradeHistory();
       renderDepositView();
       renderClassRankingTable();
       updateOrderCalculation();
@@ -2277,6 +2417,7 @@
       renderStudentHUD();
       renderStudentPortfolio();
       renderStockHoldersList();
+      renderStudentTradeHistory();
       renderDepositView();
       updateOrderCalculation();
     }
@@ -2391,6 +2532,78 @@
             <td class="py-1.5 text-slate-400">${fmtCookie(avgPrice)}쿠키</td>
             <td class="py-1.5 font-bold ${colorClass}">${sign}${fmtCookie(profit)}쿠키</td>
             <td class="py-1.5 text-right font-bold ${colorClass}">${sign}${profitRate.toFixed(2)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setTradeLogFilter(mode) {
+      tradeLogFilter = mode;
+      ['all', 'buy', 'sell'].forEach(k => {
+        const btn = document.getElementById(`tradeFilter_${k}`);
+        if (!btn) return;
+        if (k === mode) {
+          btn.className = k === 'buy'
+            ? "px-2 py-1 rounded-md bg-rose-600 text-white cursor-pointer"
+            : (k === 'sell'
+              ? "px-2 py-1 rounded-md bg-blue-600 text-white cursor-pointer"
+              : "px-2 py-1 rounded-md bg-indigo-600 text-white cursor-pointer");
+        } else {
+          btn.className = "px-2 py-1 rounded-md text-slate-400 hover:text-slate-200 cursor-pointer";
+        }
+      });
+      renderStudentTradeHistory();
+    }
+
+    function renderStudentTradeHistory() {
+      const tbody = document.getElementById('studentTradeHistoryTableBody');
+      const countBadge = document.getElementById('tradeHistoryCountBadge');
+      if (!tbody) return;
+
+      const sData = students[currentStudentName] || { tradeLogs: [] };
+      let logs = Array.isArray(sData.tradeLogs) ? sData.tradeLogs : [];
+      if (tradeLogFilter === 'buy') logs = logs.filter(l => l.type === 'buy');
+      else if (tradeLogFilter === 'sell') logs = logs.filter(l => l.type === 'sell');
+
+      if (countBadge) countBadge.textContent = `(${logs.length}건)`;
+
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-slate-500">아직 기록된 매수·매도 거래 내역이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = logs.map(l => {
+        const isBuy = l.type === 'buy';
+        const dt = new Date(l.time);
+        const hm = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        const timeBadge = `${l.day}일차 <span class="text-slate-500">${hm}</span>`;
+
+        const typeBadge = isBuy
+          ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 font-sans font-black text-[10px]">매수</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 font-sans font-black text-[10px]">매도</span>`;
+
+        const priceFlow = isBuy
+          ? `<span class="text-slate-300">${fmtCookie(l.price)}쿠키</span>`
+          : `<span class="text-slate-400">${fmtCookie(l.avgBuyPrice ?? 0)}</span> <span class="text-slate-600">➔</span> <span class="text-slate-100 font-bold">${fmtCookie(l.price)}</span>`;
+
+        let resultCell = `<span class="text-slate-500 font-sans">보유 편입</span>`;
+        if (!isBuy && l.profit !== null && l.profit !== undefined) {
+          const p = round3(l.profit);
+          const r = Number(l.profitRate || 0);
+          const sign = p > 0 ? '+' : '';
+          const colorCls = p > 0 ? 'price-up' : (p < 0 ? 'price-down' : 'text-slate-300');
+          resultCell = `<span class="font-black ${colorCls}">${sign}${fmtCookie(p)}쿠키 (${sign}${r.toFixed(2)}%)</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-800/30">
+            <td class="py-1.5 px-1 text-slate-400 whitespace-nowrap">${timeBadge}</td>
+            <td class="py-1.5 px-1 whitespace-nowrap">${typeBadge}</td>
+            <td class="py-1.5 px-1 font-sans font-bold text-slate-200 cursor-pointer hover:underline" onclick="selectStock('${l.code}')">${l.stockName}</td>
+            <td class="py-1.5 px-1 text-right text-slate-200">${Number(l.qty).toLocaleString()}주</td>
+            <td class="py-1.5 px-1 text-right whitespace-nowrap">${priceFlow}</td>
+            <td class="py-1.5 px-1 text-right font-bold text-slate-200">${fmtCookie(l.totalAmount)}쿠키</td>
+            <td class="py-1.5 px-1 text-right whitespace-nowrap">${resultCell}</td>
           </tr>
         `;
       }).join('');
@@ -2865,7 +3078,10 @@
           seedMoney = data.seedMoney !== undefined ? round3(data.seedMoney) : 0;
           depositRates = data.depositRates || { d15: 2, d30: 3 };
           stocks = data.stocks; students = data.students;
-          Object.values(students).forEach(st => { st.deposits = normalizeDeposits(st.deposits); });
+          Object.values(students).forEach(st => {
+            st.deposits = normalizeDeposits(st.deposits);
+            st.tradeLogs = normalizeTradeLogs(st.tradeLogs);
+          });
           economyPhase = data.economyPhase || 3;
           prevTurnStudentAssets = data.prevTurnStudentAssets || {};
           prevTurnStudentRanks = data.prevTurnStudentRanks || {};
@@ -2975,7 +3191,7 @@
         if (students[name]) {
           newStudents[name] = { ...students[name], pin: pin };
         } else {
-          newStudents[name] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: pin, holdings: {}, deposits: [] };
+          newStudents[name] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: pin, holdings: {}, deposits: [], tradeLogs: [] };
         }
       });
 
@@ -3003,7 +3219,7 @@
     }
 
     function resetAllGameData() {
-      if (!confirm(`정말로 모든 학생의 쿠키와 정기예금을 초기화하고 1일차로 되돌리시겠습니까?`)) return;
+      if (!confirm(`정말로 모든 학생의 쿠키와 정기예금, 매매 이력을 초기화하고 1일차로 되돌리시겠습니까?`)) return;
       localStorage.removeItem(getLocalKeyForRoom(currentRoomId));
       localStorage.removeItem(getSnapshotKeyForRoom(currentRoomId));
       setupDefaults();
