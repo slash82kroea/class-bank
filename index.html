@@ -150,8 +150,8 @@
         <button type="button" onclick="openStudentLoginOverlay()" class="text-[10px] text-indigo-400 hover:underline ml-1 font-bold cursor-pointer">계좌변경</button>
       </div>
 
-      <div class="hidden lg:flex items-center gap-1 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs font-mono">
-        <span class="text-slate-400">진행:</span>
+      <div class="hidden lg:flex items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs font-mono">
+        <span id="turnModeBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-sans font-bold">교사 마감</span>
         <span id="turnDisplay" class="font-extrabold text-amber-300">1일차</span>
       </div>
     </div>
@@ -182,7 +182,7 @@
         <button type="button" onclick="openClassSetupModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 flex items-center gap-1 cursor-pointer">
           <i class="fa-solid fa-sliders text-amber-400"></i><span class="hidden lg:inline">설정/비번</span>
         </button>
-        <button type="button" onclick="nextMarketTurn()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-600 hover:from-rose-400 hover:to-indigo-500 text-white text-xs font-black flex items-center gap-1.5 shadow-lg active:scale-95 transition-all cursor-pointer">
+        <button type="button" id="manualNextTurnBtn" onclick="nextMarketTurn()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-600 hover:from-rose-400 hover:to-indigo-500 text-white text-xs font-black flex items-center gap-1.5 shadow-lg active:scale-95 transition-all cursor-pointer">
           <i class="fa-solid fa-forward-step"></i><span>하루 마감</span>
         </button>
       </div>
@@ -426,7 +426,6 @@
     <!-- 2. 정기예금 은행 뷰 -->
     <div id="depositView" class="hidden w-full h-full p-4 md:p-6 overflow-y-auto bg-slate-950">
       <div class="max-w-5xl mx-auto space-y-5">
-        <!-- 헤더 및 요약 -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
             <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-500/40 text-lg">
@@ -434,7 +433,7 @@
             </div>
             <div>
               <h2 class="text-base md:text-lg font-black text-slate-100">학급 은행 · 정기예금 (만기 전 출금 불가)</h2>
-              <p class="text-xs text-slate-400">예치한 쿠키는 만기일까지 잠금 처리되며, 만기일 <strong class="text-sky-300">하루 마감 시 원금과 이자가 자동 입금</strong>됩니다.</p>
+              <p id="depModeSubDesc" class="text-xs text-slate-400">예치한 쿠키는 만기일까지 잠금 처리되며, 만기 시 원금과 이자가 자동 입금됩니다.</p>
             </div>
           </div>
           <div class="flex items-center gap-3 bg-slate-900 px-4 py-2.5 rounded-2xl border border-slate-800 text-xs font-mono">
@@ -449,7 +448,7 @@
             </div>
             <div class="h-7 w-px bg-slate-800"></div>
             <div>
-              <span class="text-[10px] text-slate-400 font-sans block">현재 진행일</span>
+              <span class="text-[10px] text-slate-400 font-sans block" id="depViewDayLabel">현재 진행일</span>
               <span id="depViewCurrentDay" class="font-black text-amber-300 text-sm">1일차</span>
             </div>
           </div>
@@ -462,7 +461,6 @@
               <i class="fa-solid fa-file-signature text-sky-400"></i>신규 정기예금 가입
             </h3>
 
-            <!-- 상품 선택 카드 -->
             <div class="grid grid-cols-2 gap-2.5">
               <button type="button" id="depTermBtn15" onclick="selectDepositTerm(15)"
                 class="p-3.5 rounded-2xl border-2 border-sky-500 bg-sky-500/15 text-left transition-all cursor-pointer">
@@ -485,7 +483,6 @@
               </button>
             </div>
 
-            <!-- 예치 금액 입력 -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between text-xs">
                 <label class="font-bold text-slate-300">예치할 쿠키 금액</label>
@@ -501,7 +498,6 @@
               </div>
             </div>
 
-            <!-- 만기 예상 미리보기 -->
             <div class="bg-slate-950 rounded-2xl p-3.5 border border-slate-800 space-y-2 text-xs font-mono">
               <div class="flex justify-between text-slate-400">
                 <span>만기 예정일:</span>
@@ -609,10 +605,10 @@
         <button type="button" onclick="closeTutorialModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="space-y-3 text-slate-300 leading-relaxed">
-        <p>• <strong>정기예금 (15일 / 30일)</strong>: 쿠키를 안전하게 예치해 이자를 받는 상품입니다. <strong>만기일 전에는 중도 출금이 불가능</strong>하며, 만기일 하루 마감 시 원금과 월리 기준 이자가 자동으로 예수금에 입금됩니다.</p>
+        <p>• <strong>진행 방식 (교사 설정 가능)</strong>: <strong>교사 장마감 모드</strong>는 선생님이 하루 마감 버튼을 누를 때 주가가 변동되며, <strong>실제 날짜 모드</strong>는 매주 평일(월~금) 오후 4시마다 자동으로 주가가 마감됩니다. (매수·매도는 언제나 자유롭게 가능)</p>
+        <p>• <strong>정기예금 (15일 / 30일)</strong>: 쿠키를 안전하게 예치해 이자를 받는 상품입니다. <strong>만기일 전에는 중도 출금이 불가능</strong>하며, 만기 시 원금과 월리 기준 이자가 자동으로 예수금에 입금됩니다.</p>
         <p>• <strong>월리 계산 방식</strong>: 30일 기준 이율입니다. 예) 월리 2% 15일 예금은 <code>원금 × 2% × (15/30) = 1%</code>의 이자가, 월리 3% 30일 예금은 <code>원금 × 3%</code>의 이자가 지급됩니다.</p>
-        <p>• <strong>1. 총 수익률순 / 2. 총자산순</strong>: 예수금 + 정기예금 + 주식 평가액을 합친 전체 자산 규모와 투자 성과를 보여줍니다.</p>
-        <p>• <strong>3. 실현손익(쿠키)순 / 4. 실현수익률순</strong>: 주식을 매도하여 확정 지은 순수익 쿠키와 투자원금 대비 확정 수익률(%) 순위입니다.</p>
+        <p>• <strong>4대 랭킹</strong>: 예수금 + 정기예금 + 주식 평가액을 합친 총자산 및 수익률과, 실제 매도로 확정된 실현손익 순위를 비교할 수 있습니다.</p>
       </div>
       <div class="flex justify-end pt-2">
         <button type="button" onclick="closeTutorialModal()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black rounded-xl cursor-pointer">닫기</button>
@@ -675,7 +671,7 @@
     </div>
   </div>
 
-  <!-- 학급 설정 & 학생별 비밀번호(PIN) & 정기예금 이율 설정 모달 -->
+  <!-- 학급 설정 & 학생별 비밀번호(PIN) & 진행방식 & 정기예금 이율 설정 모달 -->
   <div id="setupModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-200">
     <div class="bg-slate-900 border border-slate-800 w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-xs">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
@@ -697,6 +693,29 @@
             <label class="font-bold text-slate-200 block mb-1"><i class="fa-solid fa-key text-rose-400 mr-1"></i>교사 전용 비밀번호</label>
             <input type="text" id="setupRoomTeacherPinInput" placeholder="기본값: 10101"
               class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-amber-300 font-mono font-bold outline-none focus:border-indigo-500 select-text">
+          </div>
+        </div>
+
+        <!-- 날짜 및 장마감 진행 방식 선택 -->
+        <div class="space-y-2 bg-slate-950 p-3.5 rounded-xl border border-emerald-500/30">
+          <label class="font-bold text-emerald-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-calendar-check"></i>주식 장마감 및 정기예금 날짜 기준 선택
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-indigo-500">
+              <input type="radio" name="setupTimeMode" value="manual" class="mt-0.5 accent-indigo-500">
+              <div>
+                <div class="font-black text-slate-100">교사 장마감 반영 (수동 턴제)</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">교사가 [하루 마감]을 누를 때 주가가 변동되고, 정기예금도 진행 일차(+15일/+30일) 기준으로 만기됩니다.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-emerald-500">
+              <input type="radio" name="setupTimeMode" value="realtime" class="mt-0.5 accent-emerald-500">
+              <div>
+                <div class="font-black text-emerald-300">실제 날짜 반영 (평일 16:00 자동 마감)</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">평일(월~금) 오후 4시마다 주가가 자동 마감되며, 정기예금은 실제 달력 날짜 기준으로 만기됩니다. (매매 상시 가능)</div>
+              </div>
+            </label>
           </div>
         </div>
 
@@ -796,6 +815,63 @@
       return val.toLocaleString('ko-KR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
     }
 
+    /* ================= 실제 날짜 계산 유틸리티 ================= */
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateStr(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysToDateStr(dateStr, days) {
+      const d = parseDateStr(dateStr);
+      d.setDate(d.getDate() + days);
+      return formatDateStr(d);
+    }
+
+    function diffDaysDateStr(fromStr, toStr) {
+      const a = parseDateStr(fromStr);
+      const b = parseDateStr(toStr);
+      return Math.round((b - a) / (1000 * 60 * 60 * 24));
+    }
+
+    function isWeekday(dateObj) {
+      const day = dateObj.getDay();
+      return day >= 1 && day <= 5;
+    }
+
+    function getLatestTargetCloseDateStr(now = new Date()) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (isWeekday(d) && now.getHours() >= 16) {
+        return formatDateStr(d);
+      }
+      d.setDate(d.getDate() - 1);
+      while (!isWeekday(d)) {
+        d.setDate(d.getDate() - 1);
+      }
+      return formatDateStr(d);
+    }
+
+    function getPendingCloseDates(lastClosedStr, targetCloseStr) {
+      if (!lastClosedStr || lastClosedStr >= targetCloseStr) return [];
+      const result = [];
+      const cur = parseDateStr(lastClosedStr);
+      const end = parseDateStr(targetCloseStr);
+      cur.setDate(cur.getDate() + 1);
+      let safety = 0;
+      while (cur <= end && safety < 60) {
+        safety++;
+        if (isWeekday(cur)) result.push(formatDateStr(cur));
+        cur.setDate(cur.getDate() + 1);
+      }
+      return result;
+    }
+
     function createRandomStartPrice(min, max) {
       const raw = Math.random() * (max - min) + min;
       return round3(Math.round(raw * 2) / 2);
@@ -851,9 +927,11 @@
     let roomCustomTitle = "";
     let roomTeacherPin = "10101";
 
+    let timeMode = "manual"; // 'manual' (교사 장마감) | 'realtime' (실제 날짜, 평일 16시 자동 마감)
+    let lastClosedDate = "";
     let marketDay = 1;
     let seedMoney = 0;
-    let depositRates = { d15: 2, d30: 3 }; // 기본 월리: 15일 2%, 30일 3%
+    let depositRates = { d15: 2, d30: 3 };
     let selectedDepositTerm = 15;
 
     let stocks = [];
@@ -873,6 +951,7 @@
     let currentRoomRef = null;
     let isCloudConnected = false;
     let isInitialRoomSync = true;
+    let isAutoClosing = false;
     let toastTimer = null;
 
     const ECON_CONFIGS = {
@@ -950,12 +1029,15 @@
       const arr = Array.isArray(rawDeposits) ? rawDeposits : Object.values(rawDeposits);
       return arr.filter(d => d && Number(d.principal) > 0).map(d => ({
         id: d.id || String(Date.now() + Math.random()),
+        mode: d.mode || "manual",
         termDays: Number(d.termDays) || 15,
         monthlyRate: Number(d.monthlyRate) || 0,
         principal: round3(d.principal),
         interest: round3(d.interest),
         startDay: Number(d.startDay) || 1,
-        maturityDay: Number(d.maturityDay) || 16
+        maturityDay: Number(d.maturityDay) || 16,
+        startDate: d.startDate || "",
+        maturityDate: d.maturityDate || ""
       }));
     }
 
@@ -988,6 +1070,8 @@
           const prevDay = marketDay;
           const incomingDay = Number(cloudData.marketDay) || 1;
           marketDay = incomingDay;
+          timeMode = cloudData.timeMode === "realtime" ? "realtime" : "manual";
+          lastClosedDate = cloudData.lastClosedDate || "";
           seedMoney = cloudData.seedMoney !== undefined ? round3(cloudData.seedMoney) : 0;
           economyPhase = Number(cloudData.economyPhase) || 3;
           roomCustomTitle = cloudData.roomCustomTitle || "";
@@ -1061,6 +1145,10 @@
             showDailySummaryModal(incomingDay - 1);
           }
           isInitialRoomSync = false;
+
+          if (timeMode === "realtime") {
+            checkRealtimeAutoClose();
+          }
         }, (error) => {
           console.error("Firebase 읽기 권한 오류:", error);
           updateCloudBadgeUI(false);
@@ -1104,7 +1192,7 @@
       if (isCloudConnected && firebaseDb) {
         const path = getFirebasePathForRoom(currentRoomId);
         firebaseDb.ref(path).update({
-          roomCustomTitle, roomTeacherPin, marketDay, seedMoney, depositRates, stocks, students,
+          roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students,
           economyPhase, prevTurnStudentAssets, prevTurnStudentRanks, updatedAt: Date.now()
         }).catch(err => {
           console.error("클라우드 저장 실패:", err);
@@ -1135,8 +1223,207 @@
 
     function saveLocalMirror() {
       localStorage.setItem(getLocalKeyForRoom(currentRoomId), JSON.stringify({
-        roomCustomTitle, roomTeacherPin, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
+        roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
       }));
+    }
+
+    /* ================= 실제 날짜 모드 자동 마감 & 만기 처리 ================= */
+    function stepStocksOneTurn(stockList, phase) {
+      const econConfig = ECON_CONFIGS[phase] || ECON_CONFIGS[3];
+      const limitHits = [];
+      stockList.forEach(stock => {
+        stock.basePrice = round3(stock.price);
+        const upperLimit = round3(stock.basePrice * 1.30);
+        const lowerLimit = round3(stock.basePrice * 0.70);
+
+        const u1 = Math.random(), u2 = Math.random();
+        const randStdNormal = Math.sqrt(-2.0 * Math.log(u1 || 0.001)) * Math.cos(2.0 * Math.PI * u2);
+        let rawRate = 0;
+
+        if (stock.trend === "up") {
+          if (phase === 1) rawRate = -0.05 + (Math.random() * 0.06);
+          else if (phase === 2) rawRate = -0.03 + (Math.random() * 0.06);
+          else if (phase === 3) rawRate = Math.random() < 0.20 ? 0.35 : (0.04 + Math.random() * 0.14);
+          else if (phase === 4) rawRate = Math.random() < 0.75 ? 0.35 : (0.12 + Math.random() * 0.14);
+          else if (phase === 5) rawRate = Math.random() < 0.90 ? 0.35 : (0.18 + Math.random() * 0.11);
+        } else if (stock.trend === "down") {
+          if (phase === 5) rawRate = -0.01 + (Math.random() * 0.06);
+          else if (phase === 4) rawRate = -0.03 + (Math.random() * 0.06);
+          else if (phase === 3) rawRate = Math.random() < 0.20 ? -0.35 : (-0.04 - Math.random() * 0.14);
+          else if (phase === 2) rawRate = Math.random() < 0.75 ? -0.35 : (-0.12 - Math.random() * 0.14);
+          else if (phase === 1) rawRate = Math.random() < 0.90 ? -0.35 : (-0.18 - Math.random() * 0.11);
+        } else {
+          rawRate = econConfig.bias + (randStdNormal * econConfig.volatility);
+          if (Math.random() < econConfig.extremeChance) {
+            rawRate = econConfig.extremeType === 'upper' ? 0.32 : (econConfig.extremeType === 'lower' ? -0.32 : (Math.random() > 0.5 ? 0.32 : -0.32));
+          }
+        }
+
+        let newPrice = round3(stock.basePrice * (1 + rawRate));
+        if (newPrice < 0.1) newPrice = 0.100;
+
+        if (stock.trend === "up" && phase >= 3 && newPrice <= stock.basePrice) {
+          newPrice = round3(stock.basePrice + 0.050);
+        } else if (stock.trend === "down" && phase <= 3 && newPrice >= stock.basePrice) {
+          newPrice = Math.max(0.100, round3(stock.basePrice - 0.050));
+        }
+
+        stock.isUpperLimit = false;
+        stock.isLowerLimit = false;
+
+        if (newPrice >= upperLimit) {
+          newPrice = upperLimit;
+          stock.isUpperLimit = true;
+          limitHits.push({ stock, type: 'UP', news: UPPER_LIMIT_NEWS[Math.floor(Math.random() * UPPER_LIMIT_NEWS.length)] });
+        } else if (newPrice <= lowerLimit) {
+          newPrice = lowerLimit;
+          stock.isLowerLimit = true;
+          limitHits.push({ stock, type: 'DOWN', news: LOWER_LIMIT_NEWS[Math.floor(Math.random() * LOWER_LIMIT_NEWS.length)] });
+        }
+
+        stock.price = round3(newPrice);
+        stock.change = round3(stock.price - stock.basePrice);
+        stock.rate = stock.basePrice > 0 ? ((stock.change / stock.basePrice) * 100) : 0;
+        if (!Array.isArray(stock.history)) stock.history = [stock.basePrice];
+        stock.history.push(stock.price);
+        if (stock.history.length > 30) stock.history.shift();
+      });
+      return limitHits;
+    }
+
+    function processRealtimeMaturedDepositsInStudents(studentMap, todayStr) {
+      let maturedLogs = [];
+      Object.entries(studentMap || {}).forEach(([sName, st]) => {
+        if (!st || !st.deposits) return;
+        const depArr = normalizeDeposits(st.deposits);
+        if (depArr.length === 0) return;
+        const remaining = [];
+        let changed = false;
+        depArr.forEach(dep => {
+          if (dep.mode === "realtime" && dep.maturityDate && todayStr >= dep.maturityDate) {
+            const payout = round3(Number(dep.principal) + Number(dep.interest));
+            st.cash = round3(Number(st.cash) + payout);
+            changed = true;
+            maturedLogs.push({
+              student: sName,
+              type: 'deposit',
+              amount: payout,
+              balanceAfter: st.cash,
+              memo: `🏦 ${dep.termDays}일 정기예금 만기 (${dep.maturityDate})`,
+              actor: "학급은행",
+              time: Date.now()
+            });
+          } else {
+            remaining.push(dep);
+          }
+        });
+        if (changed) st.deposits = remaining;
+      });
+      return maturedLogs;
+    }
+
+    function checkRealtimeAutoClose() {
+      if (timeMode !== "realtime" || isAutoClosing) return;
+      const now = new Date();
+      const todayStr = formatDateStr(now);
+      const targetCloseStr = getLatestTargetCloseDateStr(now);
+
+      if (!lastClosedDate) {
+        lastClosedDate = targetCloseStr;
+        pushFullStateToCloud();
+        return;
+      }
+
+      const pendingDates = getPendingCloseDates(lastClosedDate, targetCloseStr);
+
+      let hasMaturedDeposit = false;
+      Object.values(students).forEach(st => {
+        (st.deposits || []).forEach(dep => {
+          if (dep.mode === "realtime" && dep.maturityDate && todayStr >= dep.maturityDate) {
+            hasMaturedDeposit = true;
+          }
+        });
+      });
+
+      if (pendingDates.length === 0 && !hasMaturedDeposit) return;
+
+      isAutoClosing = true;
+      const path = getFirebasePathForRoom(currentRoomId);
+
+      if (isCloudConnected && firebaseDb) {
+        let collectedLogs = [];
+        firebaseDb.ref(path).transaction((roomData) => {
+          if (!roomData || !roomData.stocks || !roomData.students) return roomData;
+          if (roomData.timeMode !== "realtime") return;
+
+          const curLastClosed = roomData.lastClosedDate || targetCloseStr;
+          const txPending = getPendingCloseDates(curLastClosed, targetCloseStr);
+          const logs = processRealtimeMaturedDepositsInStudents(roomData.students, todayStr);
+
+          if (txPending.length === 0 && logs.length === 0) return;
+
+          if (txPending.length > 0) {
+            const stockArr = Array.isArray(roomData.stocks) ? roomData.stocks : Object.values(roomData.stocks);
+            const phase = Number(roomData.economyPhase) || 3;
+            txPending.forEach(() => {
+              roomData.marketDay = (Number(roomData.marketDay) || 1) + 1;
+              stepStocksOneTurn(stockArr, phase);
+            });
+            roomData.stocks = stockArr;
+            roomData.lastClosedDate = txPending[txPending.length - 1];
+          }
+          collectedLogs = logs;
+          roomData.updatedAt = Date.now();
+          return roomData;
+        }, (err, committed) => {
+          isAutoClosing = false;
+          if (committed && collectedLogs.length > 0) {
+            collectedLogs.forEach(log => firebaseDb.ref(`${path}/payLogs`).push(log));
+            showOrderToast(`🏦 정기예금 만기 ${collectedLogs.length}건이 자동 입금되었습니다!`, "success");
+          }
+          if (committed && pendingDates.length > 0) {
+            showOrderToast(`🔔 평일 16:00 장마감이 자동 반영되었습니다! (${pendingDates[pendingDates.length - 1]})`, "success");
+          }
+        });
+      } else {
+        const logs = processRealtimeMaturedDepositsInStudents(students, todayStr);
+        pendingDates.forEach(() => {
+          marketDay++;
+          stepStocksOneTurn(stocks, economyPhase);
+        });
+        if (pendingDates.length > 0) lastClosedDate = pendingDates[pendingDates.length - 1];
+        saveLocalMirror();
+        renderAll();
+        isAutoClosing = false;
+        if (logs.length > 0) showOrderToast(`🏦 정기예금 만기 ${logs.length}건이 자동 입금되었습니다!`, "success");
+        if (pendingDates.length > 0) showOrderToast(`🔔 평일 16:00 장마감이 자동 반영되었습니다!`, "success");
+      }
+    }
+
+    function renderTurnHeaderUI() {
+      const badge = document.getElementById('turnModeBadge');
+      const disp = document.getElementById('turnDisplay');
+      const manualBtn = document.getElementById('manualNextTurnBtn');
+
+      if (timeMode === "realtime") {
+        const now = new Date();
+        const md = `${now.getMonth() + 1}/${now.getDate()}`;
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const dow = dayNames[now.getDay()];
+        if (badge) {
+          badge.textContent = "실시간 16시마감";
+          badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-sans font-black";
+        }
+        if (disp) disp.textContent = `${md}(${dow}) · ${marketDay}일차`;
+        if (manualBtn) manualBtn.title = "실제 날짜 모드에서는 평일 16시에 자동 마감됩니다. (교사 강제 마감 가능)";
+      } else {
+        if (badge) {
+          badge.textContent = "교사 마감";
+          badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-sans font-bold";
+        }
+        if (disp) disp.textContent = `${marketDay}일차`;
+        if (manualBtn) manualBtn.title = "하루를 마감하고 다음 날 주가를 반영합니다.";
+      }
     }
 
     function renderStudentLoginGrid() {
@@ -1284,6 +1571,8 @@
           const data = JSON.parse(saved);
           roomCustomTitle = data.roomCustomTitle || "";
           roomTeacherPin = data.roomTeacherPin || "10101";
+          timeMode = data.timeMode === "realtime" ? "realtime" : "manual";
+          lastClosedDate = data.lastClosedDate || "";
           marketDay = Number(data.marketDay) || 1;
           seedMoney = data.seedMoney !== undefined ? round3(data.seedMoney) : 0;
           depositRates = data.depositRates ? { d15: Number(data.depositRates.d15 ?? 2), d30: Number(data.depositRates.d30 ?? 3) } : { d15: 2, d30: 3 };
@@ -1330,11 +1619,19 @@
       loadRoomLocalData(currentRoomId);
       const fbUrl = getFirebaseUrl();
       if (fbUrl) connectFirebaseCloud(fbUrl);
+      else if (timeMode === "realtime") checkRealtimeAutoClose();
+
+      setInterval(() => {
+        renderTurnHeaderUI();
+        if (timeMode === "realtime") checkRealtimeAutoClose();
+      }, 15000);
     }
 
     function setupDefaults() {
       roomCustomTitle = "";
       roomTeacherPin = "10101";
+      timeMode = "manual";
+      lastClosedDate = "";
       marketDay = 1;
       seedMoney = 0;
       depositRates = { d15: 2, d30: 3 };
@@ -1407,12 +1704,20 @@
       const appliedMonthlyRate = selectedDepositTerm === 15 ? rate15 : rate30;
       const interest = amount > 0 ? calcDepositInterest(amount, selectedDepositTerm, appliedMonthlyRate) : 0;
       const total = round3(amount + interest);
-      const maturityDay = marketDay + selectedDepositTerm;
 
       const matEl = document.getElementById('depPreviewMaturity');
       const intEl = document.getElementById('depPreviewInterest');
       const totEl = document.getElementById('depPreviewTotal');
-      if (matEl) matEl.textContent = `${maturityDay}일차 (${selectedDepositTerm}일 후)`;
+
+      if (timeMode === "realtime") {
+        const todayStr = formatDateStr(new Date());
+        const matDate = addDaysToDateStr(todayStr, selectedDepositTerm);
+        if (matEl) matEl.textContent = `${matDate} (${selectedDepositTerm}일 후)`;
+      } else {
+        const maturityDay = marketDay + selectedDepositTerm;
+        if (matEl) matEl.textContent = `${maturityDay}일차 (${selectedDepositTerm}일 후)`;
+      }
+
       if (intEl) intEl.textContent = `+${fmtCookie(interest)}쿠키 (월리 ${appliedMonthlyRate}%)`;
       if (totEl) totEl.textContent = `${fmtCookie(total)}쿠키`;
     }
@@ -1434,13 +1739,17 @@
 
       const appliedMonthlyRate = selectedDepositTerm === 15 ? Number(depositRates.d15 ?? 2) : Number(depositRates.d30 ?? 3);
       const interest = calcDepositInterest(amount, selectedDepositTerm, appliedMonthlyRate);
+
+      const todayStr = formatDateStr(new Date());
+      const matDate = addDaysToDateStr(todayStr, selectedDepositTerm);
       const maturityDay = marketDay + selectedDepositTerm;
+      const maturityLabel = timeMode === "realtime" ? matDate : `${maturityDay}일차`;
 
       if (!confirm(
         `[${currentStudentName}] 정기예금 가입 확인\n\n` +
         `• 상품: ${selectedDepositTerm}일 만기 (월리 ${appliedMonthlyRate}%)\n` +
         `• 예치 원금: ${fmtCookie(amount)}쿠키\n` +
-        `• 만기 예정일: ${maturityDay}일차 (예상 수령액: ${fmtCookie(amount + interest)}쿠키)\n\n` +
+        `• 만기 예정일: ${maturityLabel} (예상 수령액: ${fmtCookie(amount + interest)}쿠키)\n\n` +
         `※ 만기 전에는 절대 출금할 수 없습니다. 가입하시겠습니까?`
       )) return;
 
@@ -1448,12 +1757,15 @@
       if (!Array.isArray(sData.deposits)) sData.deposits = [];
       sData.deposits.push({
         id: `dep_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        mode: timeMode,
         termDays: selectedDepositTerm,
         monthlyRate: appliedMonthlyRate,
         principal: amount,
         interest: interest,
         startDay: marketDay,
-        maturityDay: maturityDay
+        maturityDay: maturityDay,
+        startDate: todayStr,
+        maturityDate: matDate
       });
 
       if (isCloudConnected && firebaseDb) {
@@ -1463,7 +1775,7 @@
           type: 'withdraw',
           amount: amount,
           balanceAfter: sData.cash,
-          memo: `🏦 ${selectedDepositTerm}일 정기예금 가입 (${maturityDay}일차 만기)`,
+          memo: `🏦 ${selectedDepositTerm}일 정기예금 가입 (${maturityLabel} 만기)`,
           actor: "학급은행",
           time: Date.now()
         });
@@ -1472,7 +1784,7 @@
       inp.value = "";
       pushSingleStudentToCloud(currentStudentName);
       renderAll();
-      showOrderToast(`🏦 ${selectedDepositTerm}일 정기예금 가입 완료! (${maturityDay}일차 자동 만기 지급)`, "success");
+      showOrderToast(`🏦 ${selectedDepositTerm}일 정기예금 가입 완료! (${maturityLabel} 자동 만기 지급)`, "success");
     }
 
     function renderDepositView() {
@@ -1482,14 +1794,26 @@
 
       const cashEl = document.getElementById('depViewCashDisplay');
       const prinEl = document.getElementById('depViewTotalPrincipal');
+      const dayLabelEl = document.getElementById('depViewDayLabel');
       const dayEl = document.getElementById('depViewCurrentDay');
+      const subDescEl = document.getElementById('depModeSubDesc');
       const ownerEl = document.getElementById('depOwnerName');
       const badgeEl = document.getElementById('depCountBadge');
       const listEl = document.getElementById('myDepositListContainer');
 
+      const todayStr = formatDateStr(new Date());
+
       if (cashEl) cashEl.textContent = `${fmtCookie(stats.cash)}쿠키`;
       if (prinEl) prinEl.textContent = `${fmtCookie(stats.depositValue)}쿠키`;
-      if (dayEl) dayEl.textContent = `${marketDay}일차`;
+      if (timeMode === "realtime") {
+        if (dayLabelEl) dayLabelEl.textContent = "오늘 날짜";
+        if (dayEl) dayEl.textContent = todayStr;
+        if (subDescEl) subDescEl.innerHTML = `예치한 쿠키는 <strong>실제 달력 날짜 기준</strong> 만기일까지 잠금 처리되며, 만기일 도달 시 원금과 이자가 자동 입금됩니다.`;
+      } else {
+        if (dayLabelEl) dayLabelEl.textContent = "현재 진행일";
+        if (dayEl) dayEl.textContent = `${marketDay}일차`;
+        if (subDescEl) subDescEl.innerHTML = `예치한 쿠키는 만기일까지 잠금 처리되며, 만기일 <strong class="text-sky-300">하루 마감 시 원금과 이자가 자동 입금</strong>됩니다.`;
+      }
       if (ownerEl) ownerEl.textContent = currentStudentName;
 
       const deposits = sData.deposits || [];
@@ -1508,18 +1832,31 @@
       }
 
       listEl.innerHTML = deposits.map(d => {
-        const remainDays = Math.max(0, d.maturityDay - marketDay);
-        const progress = Math.min(100, Math.max(0, Math.round(((marketDay - d.startDay) / d.termDays) * 100)));
+        let remainDays = 0;
+        let progress = 0;
+        let periodLabel = "";
+
+        if (d.mode === "realtime" && d.startDate && d.maturityDate) {
+          remainDays = Math.max(0, diffDaysDateStr(todayStr, d.maturityDate));
+          const elapsed = Math.max(0, diffDaysDateStr(d.startDate, todayStr));
+          progress = Math.min(100, Math.max(0, Math.round((elapsed / d.termDays) * 100)));
+          periodLabel = `${d.startDate} ~ ${d.maturityDate}`;
+        } else {
+          remainDays = Math.max(0, d.maturityDay - marketDay);
+          progress = Math.min(100, Math.max(0, Math.round(((marketDay - d.startDay) / d.termDays) * 100)));
+          periodLabel = `${d.startDay}일차 ~ ${d.maturityDay}일차`;
+        }
+
         const maturityTotal = round3(d.principal + d.interest);
 
         return `
           <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
               <div class="flex items-center gap-2">
                 <span class="px-2 py-0.5 rounded-lg ${d.termDays === 30 ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40' : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'} text-xs font-black">
                   ${d.termDays}일 만기 (월리 ${d.monthlyRate}%)
                 </span>
-                <span class="text-[11px] text-slate-400 font-mono">${d.startDay}일차 ~ ${d.maturityDay}일차</span>
+                <span class="text-[11px] text-slate-400 font-mono">${periodLabel}</span>
               </div>
               <span class="px-2 py-0.5 rounded-full bg-rose-950 border border-rose-500/40 text-rose-300 text-[10px] font-black flex items-center gap-1">
                 <i class="fa-solid fa-lock"></i>출금 잠금 (D-${remainDays}일)
@@ -1588,7 +1925,6 @@
 
     function nextMarketTurn() {
       if (!isTeacherMode) return;
-      const econConfig = ECON_CONFIGS[economyPhase];
 
       prevTurnStudentAssets = {};
       const currentRankedBeforeTurn = Object.keys(students).map(name => ({
@@ -1605,14 +1941,13 @@
       const previousDay = marketDay;
       marketDay++;
 
-      // ★ 만기 도달한 정기예금 자동 지급 처리 ★
       let maturedCount = 0;
       const path = getFirebasePathForRoom(currentRoomId);
       Object.entries(students).forEach(([sName, st]) => {
         if (!Array.isArray(st.deposits) || st.deposits.length === 0) return;
         const remaining = [];
         st.deposits.forEach(dep => {
-          if (marketDay >= Number(dep.maturityDay)) {
+          if (dep.mode !== "realtime" && marketDay >= Number(dep.maturityDay)) {
             const payout = round3(Number(dep.principal) + Number(dep.interest));
             st.cash = round3(Number(st.cash) + payout);
             maturedCount++;
@@ -1634,64 +1969,7 @@
         st.deposits = remaining;
       });
 
-      const limitHits = [];
-
-      stocks.forEach(stock => {
-        stock.basePrice = round3(stock.price);
-        const upperLimit = round3(stock.basePrice * 1.30);
-        const lowerLimit = round3(stock.basePrice * 0.70);
-
-        const u1 = Math.random(), u2 = Math.random();
-        const randStdNormal = Math.sqrt(-2.0 * Math.log(u1 || 0.001)) * Math.cos(2.0 * Math.PI * u2);
-        let rawRate = 0;
-
-        if (stock.trend === "up") {
-          if (economyPhase === 1) rawRate = -0.05 + (Math.random() * 0.06);
-          else if (economyPhase === 2) rawRate = -0.03 + (Math.random() * 0.06);
-          else if (economyPhase === 3) rawRate = Math.random() < 0.20 ? 0.35 : (0.04 + Math.random() * 0.14);
-          else if (economyPhase === 4) rawRate = Math.random() < 0.75 ? 0.35 : (0.12 + Math.random() * 0.14);
-          else if (economyPhase === 5) rawRate = Math.random() < 0.90 ? 0.35 : (0.18 + Math.random() * 0.11);
-        } else if (stock.trend === "down") {
-          if (economyPhase === 5) rawRate = -0.01 + (Math.random() * 0.06);
-          else if (economyPhase === 4) rawRate = -0.03 + (Math.random() * 0.06);
-          else if (economyPhase === 3) rawRate = Math.random() < 0.20 ? -0.35 : (-0.04 - Math.random() * 0.14);
-          else if (economyPhase === 2) rawRate = Math.random() < 0.75 ? -0.35 : (-0.12 - Math.random() * 0.14);
-          else if (economyPhase === 1) rawRate = Math.random() < 0.90 ? -0.35 : (-0.18 - Math.random() * 0.11);
-        } else {
-          rawRate = econConfig.bias + (randStdNormal * econConfig.volatility);
-          if (Math.random() < econConfig.extremeChance) {
-            rawRate = econConfig.extremeType === 'upper' ? 0.32 : (econConfig.extremeType === 'lower' ? -0.32 : (Math.random() > 0.5 ? 0.32 : -0.32));
-          }
-        }
-
-        let newPrice = round3(stock.basePrice * (1 + rawRate));
-        if (newPrice < 0.1) newPrice = 0.100;
-
-        if (stock.trend === "up" && economyPhase >= 3 && newPrice <= stock.basePrice) {
-          newPrice = round3(stock.basePrice + 0.050);
-        } else if (stock.trend === "down" && economyPhase <= 3 && newPrice >= stock.basePrice) {
-          newPrice = Math.max(0.100, round3(stock.basePrice - 0.050));
-        }
-
-        stock.isUpperLimit = false;
-        stock.isLowerLimit = false;
-
-        if (newPrice >= upperLimit) {
-          newPrice = upperLimit;
-          stock.isUpperLimit = true;
-          limitHits.push({ stock, type: 'UP', news: UPPER_LIMIT_NEWS[Math.floor(Math.random() * UPPER_LIMIT_NEWS.length)] });
-        } else if (newPrice <= lowerLimit) {
-          newPrice = lowerLimit;
-          stock.isLowerLimit = true;
-          limitHits.push({ stock, type: 'DOWN', news: LOWER_LIMIT_NEWS[Math.floor(Math.random() * LOWER_LIMIT_NEWS.length)] });
-        }
-
-        stock.price = round3(newPrice);
-        stock.change = round3(stock.price - stock.basePrice);
-        stock.rate = stock.basePrice > 0 ? ((stock.change / stock.basePrice) * 100) : 0;
-        stock.history.push(stock.price);
-        if (stock.history.length > 30) stock.history.shift();
-      });
+      const limitHits = stepStocksOneTurn(stocks, economyPhase);
 
       pushFullStateToCloud();
       renderAll();
@@ -1965,7 +2243,7 @@
 
     function renderAll() {
       ensureActiveAccountAndStock();
-      document.getElementById('turnDisplay').textContent = `${marketDay}일차`;
+      renderTurnHeaderUI();
       const seedEl = document.getElementById('initSeedMoneyDisplay');
       if (seedEl) seedEl.textContent = `${fmtCookie(seedMoney)}쿠키`;
       renderStudentSelector();
@@ -2533,201 +2811,4 @@
 
     function saveSnapshotBeforeTurn() {
       localStorage.setItem(getSnapshotKeyForRoom(currentRoomId), JSON.stringify({
-        roomCustomTitle, roomTeacherPin, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
-      }));
-      updateUndoButtonState();
-    }
-    function undoLastTurn() {
-      if (!isTeacherMode) return;
-      const snapshot = localStorage.getItem(getSnapshotKeyForRoom(currentRoomId));
-      if (!snapshot) return;
-      const data = JSON.parse(snapshot);
-      roomCustomTitle = data.roomCustomTitle || ""; roomTeacherPin = data.roomTeacherPin || "10101";
-      marketDay = data.marketDay; seedMoney = data.seedMoney !== undefined ? round3(data.seedMoney) : 0;
-      depositRates = data.depositRates || { d15: 2, d30: 3 };
-      stocks = data.stocks; students = data.students;
-      currentStudentName = data.currentStudentName; economyPhase = data.economyPhase || 3;
-      prevTurnStudentAssets = data.prevTurnStudentAssets || {}; prevTurnStudentRanks = data.prevTurnStudentRanks || {};
-      localStorage.removeItem(getSnapshotKeyForRoom(currentRoomId));
-      updateUndoButtonState();
-      pushFullStateToCloud();
-      renderAll();
-      showOrderToast(`↩️ ${marketDay}일차 상태로 되돌렸습니다.`, "sell");
-    }
-    function updateUndoButtonState() {
-      const btn = document.getElementById('undoTurnBtn');
-      const has = !!localStorage.getItem(getSnapshotKeyForRoom(currentRoomId));
-      btn.disabled = !has;
-      btn.className = has
-        ? "px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold border border-amber-500/40 flex items-center gap-1 cursor-pointer"
-        : "px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-500 text-xs font-bold border border-slate-700/60 flex items-center gap-1 cursor-not-allowed";
-    }
-
-    function exportBackupFile() {
-      const labelName = roomCustomTitle || ROOM_LABELS[currentRoomId];
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-        roomCustomTitle, roomTeacherPin, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
-      }, null, 2));
-      const a = document.createElement('a');
-      a.href = dataStr; a.download = `학급쿠키투자_${labelName}_${marketDay}일차_백업.json`;
-      document.body.appendChild(a); a.click(); a.remove();
-    }
-
-    function importBackupFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = JSON.parse(e.target.result);
-          roomCustomTitle = data.roomCustomTitle || ""; roomTeacherPin = data.roomTeacherPin || "10101";
-          marketDay = data.marketDay || 1;
-          seedMoney = data.seedMoney !== undefined ? round3(data.seedMoney) : 0;
-          depositRates = data.depositRates || { d15: 2, d30: 3 };
-          stocks = data.stocks; students = data.students;
-          Object.values(students).forEach(st => { st.deposits = normalizeDeposits(st.deposits); });
-          economyPhase = data.economyPhase || 3;
-          prevTurnStudentAssets = data.prevTurnStudentAssets || {};
-          prevTurnStudentRanks = data.prevTurnStudentRanks || {};
-          pushFullStateToCloud();
-          renderAll();
-          showOrderToast("✅ 백업 파일이 성공적으로 복원되었습니다!", "success");
-        } catch (err) {
-          showOrderToast("❌ 파일 오류: " + err.message, "error");
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function openClassSetupModal() {
-      if (!isTeacherMode) return;
-      document.getElementById('setupRoomCustomTitleInput').value = roomCustomTitle;
-      document.getElementById('setupRoomTeacherPinInput').value = roomTeacherPin || "10101";
-      document.getElementById('setupDepositRate15Input').value = depositRates.d15 ?? 2;
-      document.getElementById('setupDepositRate30Input').value = depositRates.d30 ?? 3;
-      const studentEntries = Object.entries(students).map(([name, obj]) => `${name}:${obj.pin || '1234'}`);
-      document.getElementById('setupStudentsInput').value = studentEntries.join(', ');
-      document.getElementById('setupSeedMoneyInput').value = round3(seedMoney).toFixed(3);
-      document.getElementById('setupStockGrid').innerHTML = stocks.map((s, idx) => `
-        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800 flex items-center gap-1.5">
-          <span class="w-4 text-slate-500 font-mono font-bold text-[11px]">${idx + 1}</span>
-          <input type="text" id="setup_stock_name_${idx}" value="${s.name}" class="w-28 bg-slate-950 border border-slate-800 rounded px-1.5 py-1 text-slate-200 font-bold text-xs select-text">
-          <input type="number" id="setup_stock_price_${idx}" value="${round3(s.price).toFixed(3)}" min="0.001" step="0.001" class="w-20 bg-slate-950 border border-slate-800 rounded px-1 py-1 text-right font-mono text-slate-200 text-xs select-text">
-          <select id="setup_stock_trend_${idx}" class="flex-1 bg-slate-950 border border-slate-800 rounded px-1 py-1 text-xs font-bold outline-none cursor-pointer">
-            <option value="none" ${s.trend === 'none' ? 'selected' : ''}>보통(랜덤)</option>
-            <option value="up" ${s.trend === 'up' ? 'selected' : ''}>📈 우상향</option>
-            <option value="down" ${s.trend === 'down' ? 'selected' : ''}>📉 우하향</option>
-          </select>
-        </div>
-      `).join('');
-      const modal = document.getElementById('setupModal');
-      modal.classList.remove('hidden');
-      setTimeout(() => modal.classList.remove('opacity-0'), 10);
-    }
-
-    function closeClassSetupModal() {
-      const modal = document.getElementById('setupModal');
-      modal.classList.add('opacity-0');
-      setTimeout(() => modal.classList.add('hidden'), 200);
-    }
-
-    function autoAssignPins(mode) {
-      const raw = document.getElementById('setupStudentsInput').value;
-      const items = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-      const updated = items.map((entry, idx) => {
-        const name = entry.split(':')[0].trim();
-        if (!name) return '';
-        if (mode === 'seq') return `${name}:${1001 + idx}`;
-        if (mode === 'random') return `${name}:${Math.floor(1000 + Math.random() * 9000)}`;
-        return `${name}:1234`;
-      }).filter(Boolean);
-      document.getElementById('setupStudentsInput').value = updated.join(', ');
-    }
-
-    function restoreDefaultStockNames() {
-      stocks.forEach((s, idx) => {
-        if (DEFAULT_STOCKS[idx]) {
-          const randPrice = createRandomStartPrice(15, 180);
-          document.getElementById(`setup_stock_name_${idx}`).value = DEFAULT_STOCKS[idx].name;
-          document.getElementById(`setup_stock_price_${idx}`).value = randPrice.toFixed(3);
-          document.getElementById(`setup_stock_trend_${idx}`).value = "none";
-        }
-      });
-    }
-
-    function saveClassSetup() {
-      const rawEntries = document.getElementById('setupStudentsInput').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-      if (rawEntries.length < 2) {
-        showOrderToast("⚠️ 최소 2명 이상의 학생을 입력해주세요!", "error");
-        return;
-      }
-
-      roomCustomTitle = document.getElementById('setupRoomCustomTitleInput').value.trim();
-      roomTeacherPin = document.getElementById('setupRoomTeacherPinInput').value.trim() || "10101";
-
-      const r15 = parseFloat(document.getElementById('setupDepositRate15Input').value);
-      const r30 = parseFloat(document.getElementById('setupDepositRate30Input').value);
-      depositRates = {
-        d15: (!isNaN(r15) && r15 >= 0) ? r15 : 2,
-        d30: (!isNaN(r30) && r30 >= 0) ? r30 : 3
-      };
-
-      const parsedSeed = parseFloat(document.getElementById('setupSeedMoneyInput').value);
-      seedMoney = isNaN(parsedSeed) ? 0 : round3(parsedSeed);
-
-      const newStudents = {};
-      rawEntries.forEach(entry => {
-        const parts = entry.split(':');
-        const name = parts[0].trim();
-        const pin = (parts[1] && parts[1].trim()) ? parts[1].trim() : "1234";
-        if (!name) return;
-
-        if (students[name]) {
-          newStudents[name] = { ...students[name], pin: pin };
-        } else {
-          newStudents[name] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: pin, holdings: {}, deposits: [] };
-        }
-      });
-
-      students = newStudents;
-      if (!students[currentStudentName]) currentStudentName = Object.keys(students)[0];
-
-      stocks.forEach((s, idx) => {
-        const nameVal = document.getElementById(`setup_stock_name_${idx}`).value.trim();
-        const priceVal = round3(parseFloat(document.getElementById(`setup_stock_price_${idx}`).value)) || 1;
-        const trendVal = document.getElementById(`setup_stock_trend_${idx}`).value;
-        if (nameVal) s.name = nameVal;
-        s.trend = trendVal;
-        if (round3(s.price) !== priceVal) {
-          s.price = priceVal;
-          s.history[s.history.length - 1] = priceVal;
-        }
-      });
-
-      pushFullStateToCloud();
-      updateRoomSelectorUI();
-      renderAll();
-      renderStudentLoginGrid();
-      closeClassSetupModal();
-      showOrderToast(`✅ 학급 설정 및 정기예금 이율이 클라우드에 배포되었습니다!`, "success");
-    }
-
-    function resetAllGameData() {
-      if (!confirm(`정말로 모든 학생의 쿠키와 정기예금을 초기화하고 1일차로 되돌리시겠습니까?`)) return;
-      localStorage.removeItem(getLocalKeyForRoom(currentRoomId));
-      localStorage.removeItem(getSnapshotKeyForRoom(currentRoomId));
-      setupDefaults();
-      pushFullStateToCloud();
-      renderAll();
-      renderStudentLoginGrid();
-      closeClassSetupModal();
-      showOrderToast(`🔄 전체 데이터가 1일차(초기 예수금 0.000쿠키)로 초기화되었습니다.`, "sell");
-    }
-
-    window.addEventListener('load', () => {
-      initClassData();
-    });
-  </script>
-</body>
-</html>
+        roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurn
