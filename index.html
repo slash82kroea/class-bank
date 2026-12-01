@@ -455,9 +455,406 @@
           <span>매수 주문 전송</span>
         </button>
       </aside>
-    </div>
+    </div><!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#090d16">
+  <title>내 쿠키 잔고 확인 - ClassPay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap');
+    * {
+      font-family: 'Pretendard', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      background-color: #090d16;
+    }
+    .wallet-gradient { background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #4f46e5 100%); }
+  </style>
+</head>
+<body class="text-slate-100 flex flex-col items-center">
 
-    <!-- 2. 정기예금 은행 뷰 -->
+  <!-- 알림 토스트 -->
+  <div id="toastBanner" class="fixed top-3 left-3 right-3 max-w-md mx-auto z-50 hidden items-center justify-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border text-xs font-black transition-all">
+    <span id="toastText">알림</span>
+  </div>
+
+  <!-- 스마트폰 풀스크린 래퍼 -->
+  <div class="w-full max-w-md min-h-screen bg-slate-950 flex flex-col relative pb-8 shadow-2xl">
+
+    <!-- 상단 헤더 -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl wallet-gradient flex items-center justify-center text-white font-black text-sm shadow">
+          <i class="fa-solid fa-cookie-bite"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-black text-sm text-white tracking-tight">내 쿠키 지갑</span>
+            <span id="roomBadgeLabel" class="bg-indigo-950 border border-indigo-500/60 text-sky-300 font-black text-[11px] px-2 py-0.5 rounded-lg">연수학급</span>
+          </div>
+          <span class="text-[10px] text-slate-400 font-bold block leading-tight">학생 전용 잔고 · 영수증 조회</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-indigo-600 active:bg-indigo-500 text-white text-xs font-black flex items-center gap-1.5 shadow">
+          <i class="fa-solid fa-chart-line"></i><span>주식장</span>
+        </a>
+        <button id="logoutBtn" onclick="logoutStudent()" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-800 active:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold">
+          계좌변경
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= 1. 학생 로그인 화면 ================= -->
+    <main id="loginSection" class="flex-1 p-4 flex flex-col justify-center space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
+        <div class="text-center space-y-1">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400 flex items-center justify-center mx-auto text-xl mb-2">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+          <h1 class="text-lg font-black text-white">내 쿠키 잔고 확인하기</h1>
+          <p class="text-xs text-slate-400">본인 이름을 선택하고 비밀번호를 입력하세요.</p>
+        </div>
+
+        <!-- STEP 1: 학생 이름 버튼 그리드 -->
+        <div id="studentNameGrid" class="grid grid-cols-3 gap-2 max-h-72 overflow-y-auto p-0.5"></div>
+
+        <!-- STEP 2: 비밀번호 입력 폼 -->
+        <div id="pinInputBox" class="hidden flex-col items-center space-y-3 bg-slate-950 p-4 rounded-2xl border border-indigo-500/40">
+          <div class="text-sm font-black text-white">
+            <span id="selectedPinStudentName" class="text-amber-300">-</span> 학생 비밀번호
+          </div>
+          <input type="password" id="studentPinField" inputmode="numeric" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') confirmLogin()"
+            class="w-full bg-slate-900 border-2 border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-center font-mono text-lg text-white outline-none select-text tracking-widest">
+          <div class="grid grid-cols-2 gap-2 w-full">
+            <button type="button" onclick="cancelPinBox()" class="py-2.5 bg-slate-800 text-slate-300 font-bold rounded-xl text-xs">뒤로</button>
+            <button type="button" onclick="confirmLogin()" class="py-2.5 bg-indigo-600 text-white font-black rounded-xl text-xs shadow">확인</button>
+          </div>
+        </div>
+      </div>
+
+      <a href="index.html" class="w-full py-3.5 rounded-2xl bg-slate-900 border border-slate-800 text-indigo-300 font-black text-xs flex items-center justify-center gap-2">
+        <i class="fa-solid fa-chart-line"></i><span>주식 거래소(KOSDAQ 클래스)로 이동</span>
+      </a>
+    </main>
+
+    <!-- ================= 2. 본인 잔고 & 영수증 화면 ================= -->
+    <main id="walletSection" class="hidden flex-1 p-4 space-y-4">
+
+      <!-- 내 쿠키 지갑 카드 -->
+      <div class="wallet-gradient rounded-3xl p-5 text-white shadow-xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-sky-200 font-bold block" id="walletRoomTitle">연수학급 쿠키 계좌</span>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <h2 id="myStudentName" class="text-2xl font-black tracking-tight">-</h2>
+              <span class="text-xs text-sky-100 font-bold">학생</span>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMyQrModal()" class="px-3 py-2 rounded-xl bg-white/15 active:bg-white/25 border border-white/30 text-white text-xs font-black flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-qrcode"></i><span>내 QR 보기</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-950/40 rounded-2xl p-4 border border-white/15">
+          <div class="text-[11px] text-sky-200 font-bold">현재 사용 가능한 쿠키 (예수금)</div>
+          <div id="myCashDisplay" class="text-3xl font-black font-mono tracking-tight text-amber-300 mt-1">0쿠키</div>
+          <div class="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-white/10 text-xs font-mono text-sky-100">
+            <div>주식 평가액: <strong id="myStockDisplay" class="text-white">0쿠키</strong></div>
+            <div class="text-right">총 자산: <strong id="myTotalDisplay" class="text-white">0쿠키</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 주식 거래소 바로가기 배너 버튼 -->
+      <a href="index.html" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 active:scale-95 text-white font-black text-sm shadow-lg flex items-center justify-between transition-all">
+        <span class="flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-amber-300"></i>
+          <span>주식 거래소 바로가기</span>
+        </span>
+        <i class="fa-solid fa-chevron-right text-xs text-indigo-200"></i>
+      </a>
+
+      <!-- 본인 입출금 / 결제 영수증 내역 -->
+      <div class="bg-slate-900 rounded-3xl p-4 border border-slate-800 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black text-slate-200">
+            <i class="fa-solid fa-receipt text-sky-400 mr-1.5"></i>내 쿠키 사용 · 입금 내역
+          </h3>
+          <span id="logCountBadge" class="text-[10px] text-slate-400 font-bold">0건</span>
+        </div>
+
+        <!-- 내역 필터 탭 -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-black">
+          <button type="button" id="filterBtn_all" onclick="setLogFilter('all')" class="py-1.5 rounded-lg bg-indigo-600 text-white shadow">전체</button>
+          <button type="button" id="filterBtn_withdraw" onclick="setLogFilter('withdraw')" class="py-1.5 rounded-lg text-slate-400">쓴 내역 (-)</button>
+          <button type="button" id="filterBtn_deposit" onclick="setLogFilter('deposit')" class="py-1.5 rounded-lg text-slate-400">받은 내역 (+)</button>
+        </div>
+
+        <div id="myTxList" class="divide-y divide-slate-800/70 max-h-80 overflow-y-auto text-xs"></div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- 내 QR 팝업 모달 -->
+  <div id="myQrModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white text-slate-900 w-full max-w-xs p-6 rounded-3xl shadow-2xl flex flex-col items-center text-center space-y-3">
+      <div class="text-xs font-black text-blue-600" id="modalQrRoomTitle">연수학급 쿠키페이 QR</div>
+      <h3 class="text-xl font-black text-slate-900" id="modalQrStudentName">-</h3>
+      <div id="singleQrBox" class="p-4 bg-white border-4 border-blue-600 rounded-2xl"></div>
+      <p class="text-[11px] text-slate-500">매점이나 쿠폰샵 결제 시 점원에게 보여주세요.</p>
+      <button type="button" onclick="toggleMyQrModal()" class="w-full py-3 bg-slate-900 text-white font-black rounded-xl text-xs">닫기</button>
+    </div>
+  </div>
+
+  <script>
+    /* =================================================================================
+       ★ [연수 선생님 필수 수정 구간] 본인 학급의 Firebase Realtime Database 주소 입력 ★
+       ---------------------------------------------------------------------------------
+       index.html, pay.html과 동일한 Firebase DB 주소를 입력하세요.
+       ================================================================================= */
+    const DEFAULT_FIREBASE_DB_URL = "https://my-class-stock-default-rtdb.firebaseio.com/";
+    const FIREBASE_ROOT_PATH = "kosdaq_training_room";
+    const STORAGE_KEY_MY_WALLET_NAME = "class_stock_cookie_my_name_class_1";
+
+    let roomCustomTitle = "";
+    let stocks = [];
+    let students = {};
+    let payLogs = [];
+
+    let loggedInStudent = "";
+    let pendingStudent = "";
+    let currentFilter = "all";
+    let toastTimer = null;
+
+    function round3(num) {
+      return Math.round((Number(num) + Number.EPSILON) * 1000) / 1000;
+    }
+
+    function fmtCookie(num) {
+      const val = round3(Number(num) || 0);
+      return val.toLocaleString('ko-KR', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
+    }
+
+    function showToast(msg, type = 'error') {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      if (toastTimer) clearTimeout(toastTimer);
+      text.textContent = msg;
+      banner.className = `fixed top-3 left-3 right-3 max-w-md mx-auto z-50 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl shadow-2xl border text-xs font-black ${
+        type === 'error' ? 'bg-rose-950 border-rose-500 text-rose-200' : 'bg-emerald-950 border-emerald-400 text-emerald-100'
+      }`;
+      toastTimer = setTimeout(() => { banner.classList.add('hidden'); banner.classList.remove('flex'); }, 2400);
+    }
+
+    function connectFirebase() {
+      if (!firebase.apps.length) {
+        firebase.initializeApp({ databaseURL: DEFAULT_FIREBASE_DB_URL });
+      }
+      const db = firebase.database();
+      db.ref(FIREBASE_ROOT_PATH).on('value', (snap) => {
+        const data = snap.val();
+        if (!data || !data.students) return;
+
+        roomCustomTitle = data.roomCustomTitle || "연수학급";
+        stocks = Array.isArray(data.stocks) ? data.stocks : Object.values(data.stocks || {});
+        students = data.students || {};
+        payLogs = data.payLogs ? Object.values(data.payLogs).sort((a, b) => b.time - a.time) : [];
+
+        document.getElementById('roomBadgeLabel').textContent = roomCustomTitle;
+        renderLoginGrid();
+
+        if (loggedInStudent && students[loggedInStudent]) {
+          renderWalletDashboard();
+        }
+      });
+    }
+
+    function renderLoginGrid() {
+      const grid = document.getElementById('studentNameGrid');
+      const names = Object.keys(students);
+      grid.innerHTML = names.map(name => `
+        <button type="button" onclick="selectStudentForPin('${name}')"
+          class="py-3 px-2 rounded-2xl bg-slate-950 hover:bg-indigo-600 active:scale-95 border border-slate-700 text-slate-100 font-black text-xs transition-all truncate">
+          ${name}
+        </button>
+      `).join('');
+    }
+
+    function selectStudentForPin(name) {
+      pendingStudent = name;
+      document.getElementById('selectedPinStudentName').textContent = name;
+      document.getElementById('studentPinField').value = "";
+      document.getElementById('studentNameGrid').classList.add('hidden');
+      const pinBox = document.getElementById('pinInputBox');
+      pinBox.classList.remove('hidden');
+      pinBox.classList.add('flex');
+      setTimeout(() => document.getElementById('studentPinField').focus(), 80);
+    }
+
+    function cancelPinBox() {
+      pendingStudent = "";
+      const pinBox = document.getElementById('pinInputBox');
+      pinBox.classList.add('hidden');
+      pinBox.classList.remove('flex');
+      document.getElementById('studentNameGrid').classList.remove('hidden');
+    }
+
+    function confirmLogin() {
+      if (!pendingStudent || !students[pendingStudent]) return;
+      const inputPin = document.getElementById('studentPinField').value.trim();
+      const correctPin = String(students[pendingStudent].pin || "1234");
+
+      if (inputPin === correctPin) {
+        loggedInStudent = pendingStudent;
+        localStorage.setItem(STORAGE_KEY_MY_WALLET_NAME, loggedInStudent);
+        cancelPinBox();
+        showWalletScreen();
+        showToast(`👋 ${loggedInStudent} 학생, 환영합니다!`, 'success');
+      } else {
+        showToast("❌ 비밀번호가 일치하지 않습니다!", "error");
+        document.getElementById('studentPinField').value = "";
+        document.getElementById('studentPinField').focus();
+      }
+    }
+
+    function showWalletScreen() {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('walletSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      renderWalletDashboard();
+    }
+
+    function logoutStudent() {
+      loggedInStudent = "";
+      document.getElementById('walletSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      cancelPinBox();
+    }
+
+    function renderWalletDashboard() {
+      const sData = students[loggedInStudent];
+      if (!sData) return;
+
+      const cash = round3(sData.cash);
+      let stockVal = 0;
+      if (sData.holdings) {
+        Object.entries(sData.holdings).forEach(([code, h]) => {
+          const st = stocks.find(x => String(x.code) === String(code));
+          if (st && Number(h.qty) > 0) {
+            stockVal = round3(stockVal + round3(st.price) * Number(h.qty));
+          }
+        });
+      }
+
+      document.getElementById('walletRoomTitle').textContent = `${roomCustomTitle} 쿠키 계좌`;
+      document.getElementById('myStudentName').textContent = loggedInStudent;
+      document.getElementById('myCashDisplay').textContent = `${fmtCookie(cash)}쿠키`;
+      document.getElementById('myStockDisplay').textContent = `${fmtCookie(stockVal)}쿠키`;
+      document.getElementById('myTotalDisplay').textContent = `${fmtCookie(cash + stockVal)}쿠키`;
+
+      renderMyTxList();
+    }
+
+    function setLogFilter(mode) {
+      currentFilter = mode;
+      ['all', 'withdraw', 'deposit'].forEach(k => {
+        const btn = document.getElementById(`filterBtn_${k}`);
+        if (!btn) return;
+        btn.className = (k === mode)
+          ? "py-1.5 rounded-lg bg-indigo-600 text-white shadow"
+          : "py-1.5 rounded-lg text-slate-400";
+      });
+      renderMyTxList();
+    }
+
+    function renderMyTxList() {
+      const container = document.getElementById('myTxList');
+      let myLogs = payLogs.filter(l =>
+        l.student === loggedInStudent || l.from === loggedInStudent || l.to === loggedInStudent
+      );
+
+      if (currentFilter === 'withdraw') {
+        myLogs = myLogs.filter(l => l.type === 'withdraw' || l.from === loggedInStudent);
+      } else if (currentFilter === 'deposit') {
+        myLogs = myLogs.filter(l => l.type === 'deposit' || l.to === loggedInStudent);
+      }
+
+      document.getElementById('logCountBadge').textContent = `${myLogs.length}건`;
+
+      if (myLogs.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-slate-500">표시할 쿠키 내역이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = myLogs.slice(0, 30).map(l => {
+        const isPlus = (l.type === 'deposit') || (l.to === loggedInStudent);
+        const dt = new Date(l.time);
+        const timeStr = `${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}`;
+        const remainTxt = l.balanceAfter !== undefined ? ` · 잔액 ${fmtCookie(l.balanceAfter)}쿠키` : '';
+        return `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-slate-200">${l.memo || '쿠키 거래'}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${timeStr}${remainTxt}</div>
+            </div>
+            <div class="font-mono font-black text-sm ${isPlus ? 'text-emerald-400' : 'text-rose-400'}">
+              ${isPlus ? '+' : '-'}${fmtCookie(l.amount)}쿠키
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleMyQrModal() {
+      const modal = document.getElementById('myQrModal');
+      if (modal.classList.contains('hidden')) {
+        document.getElementById('modalQrRoomTitle').textContent = `[${roomCustomTitle}] 쿠키페이 QR`;
+        document.getElementById('modalQrStudentName').textContent = `${loggedInStudent} 학생`;
+        const box = document.getElementById('singleQrBox');
+        box.innerHTML = "";
+        new QRCode(box, {
+          text: `1:${loggedInStudent}`,
+          width: 190,
+          height: 190,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.L
+        });
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    window.addEventListener('load', () => {
+      connectFirebase();
+    });
+  </script>
+</body>
+</html>
+<!-- 2. 정기예금 은행 뷰 -->
     <div id="depositView" class="hidden w-full h-full p-4 md:p-6 overflow-y-auto bg-slate-950">
       <div class="max-w-5xl mx-auto space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1153,7 +1550,6 @@
         `;
       }).join('');
     }
-
     function connectFirebaseCloud(dbUrl) {
       if (!dbUrl || !dbUrl.startsWith("https://")) {
         updateCloudBadgeUI(false);
@@ -2387,7 +2783,6 @@
       renderClassRankingTable();
       updateOrderCalculation();
     }
-
     function renderStudentSelector() {
       const select = document.getElementById('studentSelect');
       const studentNames = Object.keys(students);
@@ -2644,4 +3039,514 @@
             <td class="py-3 px-3 text-right text-slate-300">${fmtCookie(item.stockValue)}쿠키</td>
             <td class="py-3 px-3 text-right font-black text-slate-100 text-sm ${hiAsset}">${fmtCookie(item.totalAsset)}쿠키</td>
             <td class="py-3 px-3 text-right font-extrabold ${tColor} ${hiRate}">${tSign}${item.profitRate.toFixed(2)}%</td>
-            <td class="py-3 px-3 text-right font-black border-l border-slate-800/80 ${rColor} ${hiRealProfit}">${rSign}${fmtCookie(item.
+            <td class="py-3 px-3 text-right font-black border-l border-slate-800/80 ${rColor} ${hiRealProfit}">${rSign}${fmtCookie(item.realizedProfit)}쿠키</td>
+            <td class="py-3 px-3 text-right font-extrabold ${rColor} ${hiRealRate}">${rSign}${item.realizedRate.toFixed(2)}%</td>
+            <td class="py-3 px-3 text-center">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function switchToStudent(name) {
+      if (!isTeacherMode && name !== currentStudentName) {
+        openStudentLoginOverlay();
+        promptStudentPin(name);
+        return;
+      }
+      currentStudentName = name;
+      localStorage.setItem(getMyNameKeyForRoom(currentRoomId), name);
+      renderAll();
+      switchMainView('market');
+    }
+
+    function renderStockList() {
+      const container = document.getElementById('stockListContainer');
+      const query = document.getElementById('stockSearchInput').value.trim().toLowerCase();
+      const sortType = document.getElementById('sortSelect').value;
+
+      let list = stocks.filter(s => s.name.toLowerCase().includes(query) || String(s.code).includes(query));
+      if (sortType === 'rateDesc') list.sort((a, b) => b.rate - a.rate);
+      else if (sortType === 'rateAsc') list.sort((a, b) => a.rate - b.rate);
+      else if (sortType === 'priceDesc') list.sort((a, b) => b.price - a.price);
+
+      container.innerHTML = list.map(s => {
+        const isSelected = String(s.code) === String(selectedStockCode);
+        const isUp = s.change > 0, isDown = s.change < 0;
+        const sign = isUp ? '+' : '';
+        const colorClass = isUp ? 'price-up' : (isDown ? 'price-down' : 'text-slate-400');
+        const bgBadge = s.isUpperLimit ? 'bg-rose-600 text-white' : (s.isLowerLimit ? 'bg-blue-600 text-white' : '');
+
+        return `
+          <div onclick="selectStock('${s.code}')" class="p-3 flex items-center justify-between cursor-pointer transition-colors ${isSelected ? 'bg-slate-800/90 border-l-4 border-indigo-500' : 'hover:bg-slate-800/40'}">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-xs text-slate-200">${s.name}</span>
+                ${s.isUpperLimit ? `<span class="text-[9px] px-1 py-0.1 font-bold rounded ${bgBadge}">상한</span>` : ''}
+                ${s.isLowerLimit ? `<span class="text-[9px] px-1 py-0.1 font-bold rounded ${bgBadge}">하한</span>` : ''}
+              </div>
+              <div class="text-[10px] font-mono text-slate-500 mt-0.5">${s.code}</div>
+            </div>
+            <div class="text-right font-mono">
+              <div class="font-bold text-xs text-slate-100">${fmtCookie(s.price)}쿠키</div>
+              <div class="text-[11px] font-semibold ${colorClass}">${sign}${Number(s.rate).toFixed(2)}%</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectStock(code) {
+      selectedStockCode = String(code);
+      renderStockList();
+      renderDetailView();
+      renderStockHoldersList();
+      updateOrderCalculation();
+    }
+
+    function renderDetailView() {
+      const s = stocks.find(x => String(x.code) === String(selectedStockCode));
+      if (!s) return;
+
+      document.getElementById('detailStockName').textContent = s.name;
+      document.getElementById('detailStockCode').textContent = s.code;
+      document.getElementById('detailPrice').textContent = `${fmtCookie(s.price)}쿠키`;
+
+      const isUp = s.change > 0, isDown = s.change < 0;
+      const sign = isUp ? '+' : '';
+      const colorClass = isUp ? 'price-up' : (isDown ? 'price-down' : 'text-slate-400');
+
+      const detailDiff = document.getElementById('detailDiff');
+      detailDiff.textContent = `${sign}${fmtCookie(s.change)}쿠키 (${sign}${Number(s.rate).toFixed(2)}%)`;
+      detailDiff.className = `text-xs font-bold font-mono ${colorClass}`;
+
+      const limitBadge = document.getElementById('limitBadge');
+      if (s.isUpperLimit) {
+        limitBadge.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white';
+        limitBadge.textContent = '상한가 +30%';
+      } else if (s.isLowerLimit) {
+        limitBadge.className = 'text-[10px] font-black px-1.5 py-0.5 rounded bg-blue-600 text-white';
+        limitBadge.textContent = '하한가 -30%';
+      } else {
+        limitBadge.className = 'hidden';
+      }
+
+      document.getElementById('detailUpperLimit').textContent = `${fmtCookie(round3(s.basePrice) * 1.30)}쿠키`;
+      document.getElementById('detailBasePrice').textContent = `${fmtCookie(s.basePrice)}쿠키`;
+      document.getElementById('detailLowerLimit').textContent = `${fmtCookie(round3(s.basePrice) * 0.70)}쿠키`;
+      document.getElementById('orderUnitPriceDisplay').textContent = `${fmtCookie(s.price)}쿠키`;
+
+      updateChart(s);
+    }
+
+    function updateChart(stock) {
+      const canvasEl = document.getElementById('stockHistoryChart');
+      const ctx = canvasEl.getContext('2d');
+      const fullHist = Array.isArray(stock.history) ? stock.history : [stock.price];
+      const hist = fullHist.slice(-30);
+      const startDay = Math.max(1, marketDay - hist.length + 1);
+      const labels = hist.map((_, i) => `${startDay + i}일`);
+
+      const isUp = Number(stock.price) >= Number(hist[0]);
+      const borderColor = isUp ? '#f43f5e' : '#3b82f6';
+      const bgColor = isUp ? 'rgba(244, 63, 94, 0.1)' : 'rgba(59, 130, 246, 0.1)';
+
+      if (chartInstance) {
+        chartInstance.data.labels = labels;
+        chartInstance.data.datasets[0].label = stock.name;
+        chartInstance.data.datasets[0].data = hist;
+        chartInstance.data.datasets[0].borderColor = borderColor;
+        chartInstance.data.datasets[0].backgroundColor = bgColor;
+        chartInstance.update('none');
+        return;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: stock.name, data: hist, borderColor: borderColor, backgroundColor: bgColor,
+            borderWidth: 2.5, fill: true, tension: 0.25, pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${fmtCookie(ctx.parsed.y)}쿠키`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b', font: { size: 10 } } },
+            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#64748b', font: { size: 10 }, callback: val => fmtCookie(val) + '쿠키' } }
+          }
+        }
+      });
+    }
+
+    function setOrderType(type) {
+      currentOrderType = type;
+      document.getElementById('orderTypeBuyBtn').className = type === 'buy'
+        ? "flex-1 py-1.5 text-xs font-black rounded-lg transition-all bg-rose-600 text-white shadow cursor-pointer"
+        : "flex-1 py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 rounded-lg transition-all cursor-pointer";
+      document.getElementById('orderTypeSellBtn').className = type === 'sell'
+        ? "flex-1 py-1.5 text-xs font-black rounded-lg transition-all bg-blue-600 text-white shadow cursor-pointer"
+        : "flex-1 py-1.5 text-xs font-bold text-slate-400 hover:text-slate-200 rounded-lg transition-all cursor-pointer";
+      updateOrderCalculation();
+    }
+
+    function adjustOrderQty(delta) {
+      const input = document.getElementById('orderQtyInput');
+      input.value = Math.max(1, (parseInt(input.value) || 0) + delta);
+      updateOrderCalculation();
+    }
+
+    function setQtyPercentage(percent) {
+      ensureActiveAccountAndStock();
+      const s = stocks.find(x => String(x.code) === String(selectedStockCode));
+      if (!s) return;
+      const input = document.getElementById('orderQtyInput');
+      const sData = students[currentStudentName] || { cash: 0, holdings: {} };
+      if (currentOrderType === 'buy') {
+        const maxBuy = Math.floor(round3(sData.cash) / round3(s.price));
+        input.value = Math.max(1, Math.floor(maxBuy * percent));
+      } else {
+        const holding = (sData.holdings && sData.holdings[s.code]) ? Number(sData.holdings[s.code].qty) : 0;
+        input.value = Math.max(1, Math.floor(holding * percent));
+      }
+      updateOrderCalculation();
+    }
+
+    function updateOrderCalculation() {
+      ensureActiveAccountAndStock();
+      const s = stocks.find(x => String(x.code) === String(selectedStockCode));
+      if (!s) return;
+      const qty = Math.max(1, parseInt(document.getElementById('orderQtyInput').value) || 1);
+      const totalOrderVal = round3(qty * round3(s.price));
+      document.getElementById('orderTotalPriceDisplay').textContent = `${fmtCookie(totalOrderVal)}쿠키`;
+
+      const maxAffordableDisplay = document.getElementById('maxAffordableDisplay');
+      const expEl = document.getElementById('expectedRealizedDisplay');
+      const sData = students[currentStudentName] || { cash: 0, holdings: {} };
+
+      if (currentOrderType === 'buy') {
+        maxAffordableDisplay.textContent = `매수 가능: ${Math.floor(round3(sData.cash) / round3(s.price)).toLocaleString()}주`;
+        if (expEl) { expEl.textContent = "매도 시 확정됨"; expEl.className = "text-slate-400"; }
+      } else {
+        const hObj = (sData.holdings && sData.holdings[s.code]) ? sData.holdings[s.code] : null;
+        const holdingQty = hObj ? Number(hObj.qty) : 0;
+        maxAffordableDisplay.textContent = `보유 수량: ${holdingQty.toLocaleString()}주`;
+        if (expEl) {
+          if (holdingQty > 0) {
+            const avg = Number(hObj.totalCost) / holdingQty;
+            const estProfit = round3((round3(s.price) - avg) * Math.min(qty, holdingQty));
+            const estRate = avg > 0 ? (((round3(s.price) - avg) / avg) * 100).toFixed(2) : "0.00";
+            const sign = estProfit >= 0 ? '+' : '';
+            expEl.textContent = `${sign}${fmtCookie(estProfit)}쿠키 (${sign}${estRate}%)`;
+            expEl.className = estProfit >= 0 ? "price-up font-bold" : "price-down font-bold";
+          } else {
+            expEl.textContent = "보유 없음";
+            expEl.className = "text-slate-500";
+          }
+        }
+      }
+
+      const submitBtn = document.getElementById('submitOrderBtn');
+      const actionName = currentOrderType === 'buy' ? '매수' : '매도';
+      submitBtn.innerHTML = `<span>[${currentStudentName}] ${actionName} 주문 전송</span>`;
+      submitBtn.className = currentOrderType === 'buy'
+        ? "w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black text-sm shadow-lg transition-all flex items-center justify-center gap-1.5 mt-4 cursor-pointer"
+        : "w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-black text-sm shadow-lg transition-all flex items-center justify-center gap-1.5 mt-4 cursor-pointer";
+    }
+
+    function openTutorialModal() {
+      const modal = document.getElementById('tutorialModal');
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+    function closeTutorialModal() {
+      const modal = document.getElementById('tutorialModal');
+      modal.classList.add('opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    let limitModalCallback = null;
+    function showLimitAlertModal(limitList, nextCallback) {
+      limitModalCallback = nextCallback;
+      const modal = document.getElementById('limitAlertModal');
+      document.getElementById('limitNewsItemsContainer').innerHTML = limitList.map(item => `
+        <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-slate-800 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm text-slate-100">${item.stock.name} (${fmtCookie(item.stock.price)}쿠키)</span>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded border ${item.type === 'UP' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-blue-500/20 text-blue-300 border-blue-500/40'}">${item.type === 'UP' ? '🔥 상한가 (+30%)' : '🧊 하한가 (-30%)'}</span>
+          </div>
+          <p class="text-xs text-slate-300 bg-slate-950/60 p-2.5 rounded-xl">📰 <strong>[특보]</strong> ${item.news}</p>
+        </div>
+      `).join('');
+      modal.classList.remove('hidden');
+      setTimeout(() => { modal.classList.remove('opacity-0'); modal.querySelector('.glass-panel').classList.remove('scale-95'); }, 10);
+    }
+    function closeLimitModal() {
+      const modal = document.getElementById('limitAlertModal');
+      modal.classList.add('opacity-0');
+      const panel = modal.querySelector('.glass-panel');
+      if (panel) panel.classList.add('scale-95');
+      setTimeout(() => { modal.classList.add('hidden'); if (limitModalCallback) { const cb = limitModalCallback; limitModalCallback = null; cb(); } }, 250);
+    }
+
+    function showDailySummaryModal(dayNum) {
+      const modal = document.getElementById('dailySummaryModal');
+      const labelName = roomCustomTitle || ROOM_LABELS[currentRoomId];
+      document.getElementById('summaryModalTitle').textContent = `${labelName} · ${dayNum}일차 마감 결산 브리핑`;
+      const sortedStocks = [...stocks].sort((a, b) => b.rate - a.rate);
+      document.getElementById('bestListContainer').innerHTML = sortedStocks.slice(0, 3).map((s, idx) => `
+        <div class="flex items-center justify-between p-1.5 rounded-lg bg-slate-950/60 text-xs">
+          <span class="truncate"><strong class="text-rose-400 mr-1">${idx + 1}위</strong>${s.name}</span>
+          <span class="font-bold text-rose-400 font-mono">+${Number(s.rate).toFixed(2)}%</span>
+        </div>
+      `).join('');
+      document.getElementById('worstListContainer').innerHTML = sortedStocks.slice(-3).reverse().map((s, idx) => `
+        <div class="flex items-center justify-between p-1.5 rounded-lg bg-slate-950/60 text-xs">
+          <span class="truncate"><strong class="text-blue-400 mr-1">${idx + 1}위</strong>${s.name}</span>
+          <span class="font-bold text-blue-400 font-mono">${Number(s.rate).toFixed(2)}%</span>
+        </div>
+      `).join('');
+
+      document.getElementById('summaryStudentName').textContent = currentStudentName;
+      const curStats = getStudentStats(currentStudentName);
+      const prevAsset = prevTurnStudentAssets[currentStudentName] !== undefined ? round3(prevTurnStudentAssets[currentStudentName]) : curStats.totalAsset;
+      const dayDiff = round3(curStats.totalAsset - prevAsset);
+      const dayDiffRate = prevAsset === 0 ? 0 : (dayDiff / prevAsset) * 100;
+      const sign = dayDiff >= 0 ? '+' : '';
+      const returnEl = document.getElementById('summaryStudentDailyReturn');
+      returnEl.textContent = `${sign}${fmtCookie(dayDiff)}쿠키 (${sign}${dayDiffRate.toFixed(2)}%)`;
+      returnEl.className = `font-mono font-bold text-sm ${dayDiff >= 0 ? 'text-rose-400' : 'text-blue-400'}`;
+
+      modal.classList.remove('hidden');
+      setTimeout(() => { modal.classList.remove('opacity-0'); modal.querySelector('.glass-panel').classList.remove('scale-95'); }, 10);
+    }
+    function closeDailySummaryModal() {
+      const modal = document.getElementById('dailySummaryModal');
+      modal.classList.add('opacity-0');
+      const panel = modal.querySelector('.glass-panel');
+      if (panel) panel.classList.add('scale-95');
+      setTimeout(() => modal.classList.add('hidden'), 250);
+    }
+
+    function saveSnapshotBeforeTurn() {
+      localStorage.setItem(getSnapshotKeyForRoom(currentRoomId), JSON.stringify({
+        roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
+      }));
+      updateUndoButtonState();
+    }
+    function undoLastTurn() {
+      if (!isTeacherMode) return;
+      const snapshot = localStorage.getItem(getSnapshotKeyForRoom(currentRoomId));
+      if (!snapshot) return;
+      const data = JSON.parse(snapshot);
+      roomCustomTitle = data.roomCustomTitle || ""; roomTeacherPin = data.roomTeacherPin || "10101";
+      timeMode = data.timeMode || "manual"; lastClosedDate = data.lastClosedDate || "";
+      marketDay = data.marketDay; seedMoney = data.seedMoney !== undefined ? round3(data.seedMoney) : 0;
+      depositRates = data.depositRates || { d15: 2, d30: 3 };
+      stocks = data.stocks; students = data.students;
+      currentStudentName = data.currentStudentName; economyPhase = data.economyPhase || 3;
+      prevTurnStudentAssets = data.prevTurnStudentAssets || {}; prevTurnStudentRanks = data.prevTurnStudentRanks || {};
+      localStorage.removeItem(getSnapshotKeyForRoom(currentRoomId));
+      updateUndoButtonState();
+      pushFullStateToCloud();
+      renderAll();
+      showOrderToast(`↩️ ${marketDay}일차 상태로 되돌렸습니다.`, "sell");
+    }
+    function updateUndoButtonState() {
+      const btn = document.getElementById('undoTurnBtn');
+      const has = !!localStorage.getItem(getSnapshotKeyForRoom(currentRoomId));
+      btn.disabled = !has;
+      btn.className = has
+        ? "px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold border border-amber-500/40 flex items-center gap-1 cursor-pointer"
+        : "px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-500 text-xs font-bold border border-slate-700/60 flex items-center gap-1 cursor-not-allowed";
+    }
+
+    function exportBackupFile() {
+      const labelName = roomCustomTitle || ROOM_LABELS[currentRoomId];
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+        roomCustomTitle, roomTeacherPin, timeMode, lastClosedDate, marketDay, seedMoney, depositRates, stocks, students, currentStudentName, economyPhase, prevTurnStudentAssets, prevTurnStudentRanks
+      }, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr; a.download = `학급쿠키투자_${labelName}_${marketDay}일차_백업.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    function importBackupFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          roomCustomTitle = data.roomCustomTitle || ""; roomTeacherPin = data.roomTeacherPin || "10101";
+          timeMode = data.timeMode || "manual"; lastClosedDate = data.lastClosedDate || "";
+          marketDay = data.marketDay || 1;
+          seedMoney = data.seedMoney !== undefined ? round3(data.seedMoney) : 0;
+          depositRates = data.depositRates || { d15: 2, d30: 3 };
+          stocks = data.stocks; students = data.students;
+          Object.values(students).forEach(st => {
+            st.deposits = normalizeDeposits(st.deposits);
+            st.tradeLogs = normalizeTradeLogs(st.tradeLogs);
+          });
+          economyPhase = data.economyPhase || 3;
+          prevTurnStudentAssets = data.prevTurnStudentAssets || {};
+          prevTurnStudentRanks = data.prevTurnStudentRanks || {};
+          pushFullStateToCloud();
+          renderAll();
+          showOrderToast("✅ 백업 파일이 성공적으로 복원되었습니다!", "success");
+        } catch (err) {
+          showOrderToast("❌ 파일 오류: " + err.message, "error");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openClassSetupModal() {
+      if (!isTeacherMode) return;
+      document.getElementById('setupRoomCustomTitleInput').value = roomCustomTitle;
+      document.getElementById('setupRoomTeacherPinInput').value = roomTeacherPin || "10101";
+      const radios = document.querySelectorAll('input[name="setupTimeMode"]');
+      radios.forEach(r => { r.checked = (r.value === timeMode); });
+      document.getElementById('setupDepositRate15Input').value = depositRates.d15 ?? 2;
+      document.getElementById('setupDepositRate30Input').value = depositRates.d30 ?? 3;
+      const studentEntries = Object.entries(students).map(([name, obj]) => `${name}:${obj.pin || '1234'}`);
+      document.getElementById('setupStudentsInput').value = studentEntries.join(', ');
+      document.getElementById('setupSeedMoneyInput').value = round3(seedMoney).toFixed(3);
+      document.getElementById('setupStockGrid').innerHTML = stocks.map((s, idx) => `
+        <div class="p-2 bg-slate-900 rounded-lg border border-slate-800 flex items-center gap-1.5">
+          <span class="w-4 text-slate-500 font-mono font-bold text-[11px]">${idx + 1}</span>
+          <input type="text" id="setup_stock_name_${idx}" value="${s.name}" class="w-28 bg-slate-950 border border-slate-800 rounded px-1.5 py-1 text-slate-200 font-bold text-xs select-text">
+          <input type="number" id="setup_stock_price_${idx}" value="${round3(s.price).toFixed(3)}" min="0.001" step="0.001" class="w-20 bg-slate-950 border border-slate-800 rounded px-1 py-1 text-right font-mono text-slate-200 text-xs select-text">
+          <select id="setup_stock_trend_${idx}" class="flex-1 bg-slate-950 border border-slate-800 rounded px-1 py-1 text-xs font-bold outline-none cursor-pointer">
+            <option value="none" ${s.trend === 'none' ? 'selected' : ''}>보통(랜덤)</option>
+            <option value="up" ${s.trend === 'up' ? 'selected' : ''}>📈 우상향</option>
+            <option value="down" ${s.trend === 'down' ? 'selected' : ''}>📉 우하향</option>
+          </select>
+        </div>
+      `).join('');
+      const modal = document.getElementById('setupModal');
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+
+    function closeClassSetupModal() {
+      const modal = document.getElementById('setupModal');
+      modal.classList.add('opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
+    function autoAssignPins(mode) {
+      const raw = document.getElementById('setupStudentsInput').value;
+      const items = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      const updated = items.map((entry, idx) => {
+        const name = entry.split(':')[0].trim();
+        if (!name) return '';
+        if (mode === 'seq') return `${name}:${1001 + idx}`;
+        if (mode === 'random') return `${name}:${Math.floor(1000 + Math.random() * 9000)}`;
+        return `${name}:1234`;
+      }).filter(Boolean);
+      document.getElementById('setupStudentsInput').value = updated.join(', ');
+    }
+
+    function restoreDefaultStockNames() {
+      stocks.forEach((s, idx) => {
+        if (DEFAULT_STOCKS[idx]) {
+          const randPrice = createRandomStartPrice(15, 180);
+          document.getElementById(`setup_stock_name_${idx}`).value = DEFAULT_STOCKS[idx].name;
+          document.getElementById(`setup_stock_price_${idx}`).value = randPrice.toFixed(3);
+          document.getElementById(`setup_stock_trend_${idx}`).value = "none";
+        }
+      });
+    }
+
+    function saveClassSetup() {
+      const rawEntries = document.getElementById('setupStudentsInput').value.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      if (rawEntries.length < 2) {
+        showOrderToast("⚠️ 최소 2명 이상의 학생을 입력해주세요!", "error");
+        return;
+      }
+
+      roomCustomTitle = document.getElementById('setupRoomCustomTitleInput').value.trim();
+      roomTeacherPin = document.getElementById('setupRoomTeacherPinInput').value.trim() || "10101";
+
+      const selectedModeEl = document.querySelector('input[name="setupTimeMode"]:checked');
+      const newTimeMode = selectedModeEl ? selectedModeEl.value : "manual";
+      if (newTimeMode === "realtime" && (timeMode !== "realtime" || !lastClosedDate)) {
+        lastClosedDate = getLatestTargetCloseDateStr(new Date());
+      }
+      timeMode = newTimeMode;
+
+      const r15 = parseFloat(document.getElementById('setupDepositRate15Input').value);
+      const r30 = parseFloat(document.getElementById('setupDepositRate30Input').value);
+      depositRates = {
+        d15: (!isNaN(r15) && r15 >= 0) ? r15 : 2,
+        d30: (!isNaN(r30) && r30 >= 0) ? r30 : 3
+      };
+
+      const parsedSeed = parseFloat(document.getElementById('setupSeedMoneyInput').value);
+      seedMoney = isNaN(parsedSeed) ? 0 : round3(parsedSeed);
+
+      const newStudents = {};
+      rawEntries.forEach(entry => {
+        const parts = entry.split(':');
+        const name = parts[0].trim();
+        const pin = (parts[1] && parts[1].trim()) ? parts[1].trim() : "1234";
+        if (!name) return;
+
+        if (students[name]) {
+          newStudents[name] = { ...students[name], pin: pin };
+        } else {
+          newStudents[name] = { cash: seedMoney, netDeposit: 0, realizedProfit: 0, realizedCost: 0, pin: pin, holdings: {}, deposits: [], tradeLogs: [] };
+        }
+      });
+
+      students = newStudents;
+      if (!students[currentStudentName]) currentStudentName = Object.keys(students)[0];
+
+      stocks.forEach((s, idx) => {
+        const nameVal = document.getElementById(`setup_stock_name_${idx}`).value.trim();
+        const priceVal = round3(parseFloat(document.getElementById(`setup_stock_price_${idx}`).value)) || 1;
+        const trendVal = document.getElementById(`setup_stock_trend_${idx}`).value;
+        if (nameVal) s.name = nameVal;
+        s.trend = trendVal;
+        if (round3(s.price) !== priceVal) {
+          s.price = priceVal;
+          s.history[s.history.length - 1] = priceVal;
+        }
+      });
+
+      pushFullStateToCloud();
+      updateRoomSelectorUI();
+      renderAll();
+      renderStudentLoginGrid();
+      closeClassSetupModal();
+      showOrderToast(`✅ 학급 설정(${timeMode === 'realtime' ? '실제 날짜 16시 마감' : '교사 수동 마감'})이 배포되었습니다!`, "success");
+    }
+
+    function resetAllGameData() {
+      if (!confirm(`정말로 모든 학생의 쿠키와 정기예금을 초기화하고 1일차로 되돌리시겠습니까?`)) return;
+      localStorage.removeItem(getLocalKeyForRoom(currentRoomId));
+      localStorage.removeItem(getSnapshotKeyForRoom(currentRoomId));
+      setupDefaults();
+      pushFullStateToCloud();
+      renderAll();
+      renderStudentLoginGrid();
+      closeClassSetupModal();
+      showOrderToast(`🔄 전체 데이터가 1일차(초기 예수금 0.000쿠키)로 초기화되었습니다.`, "sell");
+    }
+
+    window.addEventListener('load', () => {
+      initClassData();
+    });
+  </script>
+</body>
+</html>
