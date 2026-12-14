@@ -38,7 +38,7 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
-              <span id="loginRoomTitleDisplay">연수학급 거래소</span>
+              <span id="loginRoomTitleDisplay">학급 거래소</span>
             </h2>
             <p class="text-[11px] text-slate-400">본인 이름을 클릭해 계좌에 로그인하세요! (초기 비밀번호: 1234)</p>
           </div>
@@ -83,7 +83,7 @@
           <i class="fa-solid fa-chalkboard-user"></i>
         </div>
         <div>
-          <h3 class="font-black text-sm text-white"><span id="authModalRoomName" class="text-amber-300">연수학급</span> 교사 관리자 모드 접속</h3>
+          <h3 class="font-black text-sm text-white"><span id="authModalRoomName" class="text-amber-300">학급</span> 교사 관리자 모드 접속</h3>
           <p class="text-[11px] text-slate-400">교사 전용 비밀번호를 입력하세요. (기본값: 10101)</p>
         </div>
       </div>
@@ -118,7 +118,7 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="font-black text-sm md:text-base leading-none bg-gradient-to-r from-amber-300 via-rose-400 to-indigo-400 bg-clip-text text-transparent">KOSDAQ 클래스</h1>
-          <span id="headerRoomBadge" class="bg-indigo-950 border border-indigo-500/50 text-indigo-300 font-black text-[11px] px-2 py-0.5 rounded-lg">연수학급 서버</span>
+          <span id="headerRoomBadge" class="bg-indigo-950 border border-indigo-500/50 text-indigo-300 font-black text-[11px] px-2 py-0.5 rounded-lg">학급 서버</span>
           <span id="cloudStatusBadge" class="hidden sm:flex text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-bold items-center gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="cloudStatusDot"></span>
             <span id="cloudStatusText">연결 중...</span>
@@ -192,7 +192,7 @@
   <!-- 교사용 거시경제 상황 컨트롤 바 -->
   <div id="teacherMacroBar" class="hidden bg-slate-900/95 border-b border-amber-500/30 px-4 py-2 flex-wrap items-center justify-between gap-2.5 z-10 flex-shrink-0">
     <div class="flex items-center gap-2">
-      <span id="macroRoomBadge" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">연수학급 교사 컨트롤</span>
+      <span id="macroRoomBadge" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">학급 교사 컨트롤</span>
       <span class="text-xs font-bold text-slate-200">다음 날 거시경제 국면:</span>
       <span id="economyStateDescription" class="text-xs font-extrabold text-amber-300">3단계: 보통 (랜덤 시장)</span>
     </div>
@@ -231,7 +231,7 @@
       <section class="flex-1 h-full flex flex-col bg-slate-950 overflow-y-auto">
         <div class="p-3 bg-indigo-950/30 border-b border-indigo-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-black text-[11px]" id="hudRoomBadge">연수학급</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 font-black text-[11px]" id="hudRoomBadge">학급</span>
             <span class="font-extrabold text-indigo-300 text-sm" id="hudStudentName">-</span>
             <span class="text-slate-500">님의 계좌</span>
           </div>
@@ -582,7 +582,7 @@
             <i class="fa-solid fa-trophy"></i>
           </div>
           <div>
-            <h2 class="text-base font-black text-slate-100"><span id="rankingRoomTitle" class="text-amber-300">연수학급</span> 실시간 4대 랭킹 전광판</h2>
+            <h2 class="text-base font-black text-slate-100"><span id="rankingRoomTitle" class="text-amber-300">학급</span> 실시간 4대 랭킹 전광판</h2>
             <p class="text-[11px] text-slate-400">우측 버튼 또는 표 제목을 클릭해 [총 수익률 · 총자산 · 실현손익 · 실현수익률] 4가지 순위를 비교하세요.</p>
           </div>
         </div>
@@ -711,7 +711,7 @@
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-chalkboard-user text-amber-400 text-sm"></i>
-          <h3 class="font-extrabold text-sm text-slate-100"><span id="setupModalRoomBadge" class="text-amber-300">연수학급</span> 환경 설정</h3>
+          <h3 class="font-extrabold text-sm text-slate-100"><span id="setupModalRoomBadge" class="text-amber-300">학급</span> 환경 설정</h3>
         </div>
         <button type="button" onclick="closeClassSetupModal()" class="text-slate-400 hover:text-slate-200 cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
@@ -843,7 +843,7 @@
     const FIREBASE_ROOT_PATH = "kosdaq_training_room";
 
     const STORAGE_KEY_FIREBASE_URL = 'class_stock_training_fb_url_v1';
-    const ROOM_LABELS = { class_1: "연수학급" };
+    const ROOM_LABELS = { class_1: "학급" };
 
     let currencyUnit = "쿠키";
 
@@ -1047,7 +1047,7 @@
     function getFirebasePathForRoom() { return FIREBASE_ROOT_PATH; }
 
     function updateRoomSelectorUI() {
-      const shortName = roomCustomTitle || ROOM_LABELS[currentRoomId] || "연수학급";
+      const shortName = roomCustomTitle || ROOM_LABELS[currentRoomId] || "학급";
       const displayTitle = `${shortName} 거래소`;
       const badgeEl = document.getElementById('headerRoomBadge');
       if (badgeEl) badgeEl.textContent = `${shortName} 서버`;
